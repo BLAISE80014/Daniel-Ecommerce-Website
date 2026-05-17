@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<title>Body Lotion Page</title>
+
+<style>
+.cart-box{
+position:fixed;
+right:20px;
+top:80px;
+background:white;
+padding:20px;
+box-shadow:0 0 10px rgba(0,0,0,.2);
+width:300px;
+display:none;
+}
+</style>
+
+</head>
+
+<body class="bg-gray-50">
+
+<!-- HEADER -->
+<div class="sticky top-0 z-50 bg-white shadow p-4 flex flex-wrap justify-between items-center">
+
+<img src="shopease.png" class="h-12">
+
+<h1 class="text-blue-900 text-2xl md:text-4xl font-bold md:ml-[-32rem]">
+DanielTrader
+</h1>
+
+<!-- NAV -->
+<div class="flex flex-wrap items-center gap-4">
+
+<div class="flex flex-wrap gap-4 text-blue-900 font-medium text-sm md:text-base">
+<a href="index.html">Home</a>
+<a href="shop.html">Shop</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+</div>
+
+<!-- SEARCH -->
+<input id="searchInput"
+onkeyup="searchProducts()"
+placeholder="Search product"
+class="border h-10 px-3 rounded w-full md:w-56">
+
+
+<!-- CART ICON -->
+<div class="relative cursor-pointer" onclick="toggleCart()">
+<i class="fa fa-cart-shopping text-2xl text-blue-900"></i>
+<span id="cartCount"
+class="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-2 rounded-full">
+0
+</span>
+</div>
+
+</div>
+</div>
+
+<!-- CART BOX -->
+<div class="cart-box" id="cartBox">
+<h2 class="font-bold mb-3">Cart Items</h2>
+<div id="cartItems"></div>
+</div>
+
+<!-- PRODUCTS -->
+<h1 class="text-center text-3xl md:text-5xl text-blue-900 font-bold mt-10">
+Featured Products
+</h1>
+
+<div id="products"
+class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-6 mt-10">
+
+<!-- PRODUCT 1 -->
+<div class="product border rounded-xl p-4 bg-white text-center"
+data-name="sugar">
+<img src="background.jpeg" class="h-40 mx-auto">
+<p class="font-bold">Illovo Sugar</p>
+<p class="text-blue-700">$24</p>
+
+<button onclick="addToCart('Illovo Sugar',24)"
+class="bg-blue-900 text-white px-4 py-1 mt-3 rounded">
+Add Cart
+</button>
+</div>
+
+<!-- PRODUCT 2 -->
+<div class="product border rounded-xl p-4 bg-white text-center"
+data-name="oil">
+<img src="oilmuruki.jpeg" class="h-40 mx-auto">
+<p class="font-bold">Muruki Oil</p>
+<p class="text-blue-700">$24</p>
+
+<button onclick="addToCart('Muruki Oil',24)"
+class="bg-blue-900 text-white px-4 py-1 mt-3 rounded">
+Add Cart
+</button>
+</div>
+
+<!-- PRODUCT 3 -->
+<div class="product border rounded-xl p-4 bg-white text-center"
+data-name="oil">
+<img src="oilmore-removebg-preview.png" class="h-40 mx-auto">
+<p class="font-bold">Cooking Oil</p>
+<p class="text-blue-700">$24</p>
+
+<button onclick="addToCart('Cooking Oil',24)"
+class="bg-blue-900 text-white px-4 py-1 mt-3 rounded">
+Add Cart
+</button>
+</div>
+
+<!-- PRODUCT 4 -->
+<div class="product border rounded-xl p-4 bg-white text-center"
+data-name="oil">
+<img src="oilamara1-removebg-preview.png" class="h-40 mx-auto">
+<p class="font-bold">Amara Oil</p>
+<p class="text-blue-700">$24</p>
+
+<button onclick="addToCart('Amara Oil',24)"
+class="bg-blue-900 text-white px-4 py-1 mt-3 rounded">
+Add Cart
+</button>
+</div>
+
+</div>
+
+ <!--footer-->
+  <footer>
+    <!-- Top Footer -->
+    <div class="bg-blue-900 text-white py-10 mt-[10rem]">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+
+        <!-- Brand -->
+        <div>
+          <h2 class="text-xl font-bold mb-3">DanielTrader</h2>
+          <p class="text-sm text-blue-100 leading-relaxed">
+            Lorem ipsum is simply dummy text of the printing and typesetting industry.
+            Lorem Ipsum has been the industry standard dummy text ever since the 1500s.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="font-semibold mb-3">Quick Links</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <a href="index.html" class="hover:text-orange-500 cursor-pointer">Home</a><br>
+            <a href="shop.html" class="hover:text-orange-500 cursor-pointer">Shop</a><br>
+            <a href="about.html" class="hover:text-orange-500 cursor-pointer">About</a><br>
+            <a href="contact.html" class="hover:text-orange-500 cursor-pointer">Contact</a>
+          </ul>
+        </div>
+
+        <!-- Shop Now -->
+        <div>
+          <h3 class="font-semibold mb-3">Shop Now</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li class="hover:text-orange-500 cursor-pointer">Collections</li>
+            <li class="hover:text-orange-500 cursor-pointer">Trending Products</li>
+            <li class="hover:text-orange-500 cursor-pointer">New Arrivals Products</li>
+            <li class="hover:text-orange-500 cursor-pointer">Featured Products</li>
+          </ul>
+        </div>
+
+        <!-- Reach Us -->
+        <div>
+          <h3 class="font-semibold mb-3">Reach Us</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li>📍 4444, Nyagahanga, Gatsibo</li>
+            <li>📞 +250 788 3934 43</li>
+            <li>✉️ danieltrader@gmail.com</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Footer -->
+    <div class="bg-gray-900 text-gray-300 py-4">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-3">
+
+        <p class="text-sm">
+          © 2022 - DanielTrader E-Web IT - E-Commerce. All rights reserved.
+        </p>
+
+        <!-- Social Icons -->
+        <div class="flex space-x-4">
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-youtube"></i></a>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+let cart = [];
+
+function addToCart(name, price){
+    cart.push({name, price});
+    updateCart();
+    alert(name + " added to cart");
+}
+
+function updateCart(){
+
+    let cartItems = document.getElementById("cartItems");
+    let cartCount = document.getElementById("cartCount");
+
+    cartCount.innerText = cart.length;
+    cartItems.innerHTML = "";
+
+    cart.forEach((item, index)=>{
+        cartItems.innerHTML += `
+        <div class="flex justify-between items-center border-b py-2">
+            <span>${item.name} - $${item.price}</span>
+            <button onclick="removeFromCart(${index})"
+            class="bg-red-600 text-white px-2 py-1 rounded text-sm">
+            Delete
+            </button>
+        </div>
+        `;
+    });
+}
+
+function removeFromCart(index){
+    cart.splice(index, 1);
+    updateCart();
+}
+
+function toggleCart(){
+    let box = document.getElementById("cartBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+function searchProducts(){
+
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let products = document.querySelectorAll(".product");
+
+    products.forEach(product=>{
+        let name = product.dataset.name;
+
+        if(name.includes(input)){
+            product.style.display = "block";
+        } else {
+            product.style.display = "none";
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>

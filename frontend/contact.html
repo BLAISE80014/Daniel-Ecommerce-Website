@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <title>Contact Us - DanielTrader</title>
+  <style>
+    /* reCAPTCHA Custom Styles */
+    .recaptcha-container {
+      position: relative;
+      margin: 20px 0;
+    }
+    
+    .recaptcha-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .recaptcha-checkbox:hover {
+      background-color: #f3f4f6;
+      border-color: #1e3a8a;
+    }
+    
+    .recaptcha-checkbox.checked {
+      background-color: #e6f7e6;
+      border-color: #10b981;
+    }
+    
+    .recaptcha-checkbox.loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    
+    .recaptcha-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+    
+    .recaptcha-text {
+      flex: 1;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    
+    .recaptcha-badge {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 5px;
+      text-align: right;
+    }
+    
+    /* Modal for verification challenges */
+    .challenge-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    
+    .challenge-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .challenge-content {
+      background-color: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+    }
+    
+    .challenge-modal.active .challenge-content {
+      transform: scale(1);
+    }
+    
+    .challenge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .challenge-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    
+    .close-btn {
+      cursor: pointer;
+      font-size: 24px;
+      color: #9ca3af;
+    }
+    
+    .close-btn:hover {
+      color: #1e3a8a;
+    }
+    
+    /* Image grid for verification */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    .grid-item {
+      aspect-ratio: 1/1;
+      background-color: #f3f4f6;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+      position: relative;
+    }
+    
+    .grid-item.selected {
+      border-color: #1e3a8a;
+      transform: scale(1.05);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .grid-item .checkmark {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      background-color: #1e3a8a;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .grid-item.selected .checkmark {
+      opacity: 1;
+    }
+    
+    .challenge-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+    }
+    
+    .btn-primary {
+      background-color: #1e3a8a;
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      background-color: #fbbf24;
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background-color: #e5e7eb;
+      color: #4b5563;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #d1d5db;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* Loading spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f4f6;
+      border-top-color: #1e3a8a;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Success/Error messages */
+    .verification-message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .verification-message.success {
+      display: block;
+      background-color: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+    
+    .verification-message.error {
+      display: block;
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #ef4444;
+    }
+    
+    .verification-message.info {
+      display: block;
+      background-color: #dbeafe;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+    }
+    
+    /* Preview panel styles */
+    .preview-panel {
+      background-color: #1e3a8a;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      border-top-right-radius: 1rem;
+      border-bottom-right-radius: 1rem;
+      width: 29rem;
+    }
+    
+    .preview-card {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      margin-top: -40rem;
+      margin-left: -15rem;
+      width: 19rem;
+      height: auto;
+    }
+    
+    .preview-image {
+      width: 12rem;
+      height: 12rem;
+      border-radius: 9999px;
+      margin-left: 3.5rem;
+      margin-top: 1rem;
+      object-fit: cover;
+      border: 4px solid #1e3a8a;
+    }
+    
+    .preview-details {
+      margin-left: -22rem;
+      color: white;
+    }
+    
+    .preview-details p {
+      margin: 0.5rem 0;
+      font-size: 0.875rem;
+    }
+    
+    .preview-details strong {
+      color: #fbbf24;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Header -->
+  <header class="bg-transparent py-4 px-8 flex flex-col md:flex-row items-center justify-between">
+    <div class="flex items-center gap-4">
+      <img src="shopease.png" alt="DanielTrader Logo" class="h-12">
+      <h1 class="text-blue-900 text-3xl font-bold">DanielTrader</h1>
+    </div>
+    <div class="flex flex-col md:flex-row items-center gap-4 mt-4 md:mt-0">
+      <nav class="flex gap-6 text-blue-900 font-medium">
+        <a href="index.html" class="hover:text-blue-700 hover:border-b border-blue-700 transition">Home</a>
+        <a href="shop.html" class="hover:text-blue-700 hover:border-b border-blue-700 transition">Shop</a>
+        <a href="about.html" class="hover:text-blue-700 hover:border-b border-blue-700 transition">About</a>
+        <a href="contact.html" class="hover:text-blue-700 hover:border-b border-blue-700 transition font-bold">Contact</a>
+      </nav>
+      <div class="flex items-center border border-blue-200 rounded overflow-hidden">
+        <input type="text" id="searchInput" placeholder="Search any product" class="px-3 py-2 focus:outline-none">
+        <button class="bg-blue-900 text-white px-4 py-2 hover:bg-blue-700 transition" onclick="handleSearch()">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+  <hr>
+
+  <!-- Contact Form -->
+  <main class="flex justify-center mt-10 px-4">
+    <div class="max-w-3xl w-full bg-white p-10 rounded-2xl shadow-2xl relative overflow-hidden">
+      
+      <!-- Decorative image -->
+      <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=100&q=80" 
+           alt="Contact Icon" 
+           class="absolute top-4 right-4 w-24 h-24 opacity-90 rounded-full">
+      
+      <h2 class="text-3xl font-bold mb-6 mt-20 text-blue-900 text-center">Contact Us</h2>
+      
+      <form id="contactForm" class="space-y-6" onsubmit="handleSubmit(event)">
+        
+        <!-- Contact Reason -->
+        <div>
+          <label class="block mb-2 font-medium text-blue-900">Contact Reason</label>
+          <select id="contactReason" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900">
+            <option value="">Please select</option>
+            <option value="support">Support</option>
+            <option value="sales">Sales</option>
+            <option value="feedback">Feedback</option>
+          </select>
+        </div>
+
+        <!-- Full Name -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block mb-2 font-medium text-blue-900">First Name</label>
+            <input type="text" id="firstname" placeholder="First" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900">
+          </div>
+          <div>
+            <label class="block mb-2 font-medium text-blue-900">Last Name</label>
+            <input type="text" id="lastname" placeholder="Last" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900">
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block mb-2 font-medium text-blue-900">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900">
+        </div>
+
+        <!-- Phone -->
+        <div>
+          <label class="block mb-2 font-medium text-blue-900">Phone Number</label>
+          <input type="tel" id="phonenumber" placeholder="e.g. +250 788 000 000" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900">
+        </div>
+
+        <!-- Stay Date -->
+        <div>
+          <label class="block mb-2 font-medium text-blue-900">Stay Date</label>
+          <input type="date" id="staydate" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900">
+        </div>
+
+        <!-- Message -->
+        <div>
+          <label class="block mb-2 font-medium text-blue-900">Message</label>
+          <textarea rows="5" id="message" placeholder="Write your message..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900"></textarea>
+        </div>
+
+        <!-- reCAPTCHA Verification -->
+        <div class="recaptcha-container">
+          <div id="recaptchaCheckbox" class="recaptcha-checkbox" onclick="startVerification()">
+            <div class="recaptcha-logo">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="recaptcha-text">
+              <span id="recaptchaStatus">I'm not a robot</span>
+            </div>
+            <div id="recaptchaIcon" class="text-gray-400">
+              <i class="fas fa-square"></i>
+            </div>
+          </div>
+          <div class="recaptcha-badge">
+            Protected by reCAPTCHA
+          </div>
+          <div id="verificationMessage" class="verification-message"></div>
+        </div>
+
+        <!-- Submit Button (disabled until verified) -->
+        <div>
+          <button type="submit" id="submitBtn" class="w-full bg-blue-900 text-white font-semibold py-3 rounded-xl hover:bg-orange-500 transition transform hover:-translate-y-1 hover:scale-105" disabled>
+            Submit
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Challenge Modal (Popup for image verification) -->
+    <div id="challengeModal" class="challenge-modal">
+      <div class="challenge-content">
+        <div class="challenge-header">
+          <div class="challenge-title">
+            <i class="fas fa-shield-alt mr-2"></i>
+            Verify you're human
+          </div>
+          <div class="close-btn" onclick="closeChallenge()">&times;</div>
+        </div>
+        
+        <div id="challengeBody">
+          <!-- Dynamic challenge content will be inserted here -->
+        </div>
+        
+        <div class="challenge-footer">
+          <button class="btn btn-secondary" onclick="closeChallenge()">Cancel</button>
+          <button id="verifyBtn" class="btn btn-primary" onclick="verifyChallenge()" disabled>Verify</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="preview-panel">
+      <div class="preview-card">
+        <img src="https://picsum.photos/200" alt="Preview" class="preview-image">
+      </div>
+      <div class="preview-details">
+        <p><strong>First Name:</strong> <span id="firstnamepreview"></span></p>
+        <p><strong>Last Name:</strong> <span id="lastnamepreview"></span></p>
+        <p><strong>Email:</strong> <span id="emailpreview"></span></p>
+        <p><strong>Phone:</strong> <span id="phonenumberpreview"></span></p>
+        <p><strong>Stay Date:</strong> <span id="staydatepreview"></span></p>
+        <p><strong>Message:</strong> <span id="messagepreview"></span></p>
+        <p><strong>Reason:</strong> <span id="reasonpreview"></span></p>
+        <p><strong>Status:</strong> <span id="verificationStatus" class="text-yellow-400">Not verified</span></p>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Footer -->
+  <footer>
+    <div class="bg-blue-900 text-white py-10 mt-[10rem]">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <h2 class="text-xl font-bold mb-3">DanielTrader</h2>
+          <p class="text-sm text-blue-100 leading-relaxed">
+            Lorem ipsum is simply dummy text of the printing and typesetting industry.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold mb-3">Quick Links</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li><a href="index.html" class="hover:text-orange-500">Home</a></li>
+            <li><a href="shop.html" class="hover:text-orange-500">Shop</a></li>
+            <li><a href="about.html" class="hover:text-orange-500">About</a></li>
+            <li><a href="contact.html" class="hover:text-orange-500">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold mb-3">Shop Now</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li class="hover:text-orange-500 cursor-pointer">Collections</li>
+            <li class="hover:text-orange-500 cursor-pointer">Trending Products</li>
+            <li class="hover:text-orange-500 cursor-pointer">New Arrivals</li>
+            <li class="hover:text-orange-500 cursor-pointer">Featured Products</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold mb-3">Reach Us</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li>📍 4444, Nyagahanga, Gatsibo</li>
+            <li>📞 +250 788 3934 43</li>
+            <li>✉️ danieltrader@gmail.com</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-900 text-gray-300 py-4">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-3">
+        <p class="text-sm">© 2026 - DanielTrader E-Web IT - E-Commerce. All rights reserved.</p>
+        <div class="flex space-x-4">
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ================= STATE VARIABLES =================
+    let isVerifying = false;
+    let isVerified = false;
+    let currentChallenge = null;
+    let selectedImages = [];
+    let correctAnswers = [];
+    
+    // Preview elements
+    const firstname = document.getElementById('firstname');
+    const lastname = document.getElementById('lastname');
+    const email = document.getElementById('email');
+    const phonenumber = document.getElementById('phonenumber');
+    const staydate = document.getElementById('staydate');
+    const message = document.getElementById('message');
+    const reason = document.getElementById('contactReason');
+    
+    const firstnamepreview = document.getElementById('firstnamepreview');
+    const lastnamepreview = document.getElementById('lastnamepreview');
+    const emailpreview = document.getElementById('emailpreview');
+    const phonenumberpreview = document.getElementById('phonenumberpreview');
+    const staydatepreview = document.getElementById('staydatepreview');
+    const messagepreview = document.getElementById('messagepreview');
+    const reasonpreview = document.getElementById('reasonpreview');
+    const verificationStatus = document.getElementById('verificationStatus');
+    
+    // Form elements
+    const recaptchaCheckbox = document.getElementById('recaptchaCheckbox');
+    const recaptchaStatus = document.getElementById('recaptchaStatus');
+    const recaptchaIcon = document.getElementById('recaptchaIcon');
+    const verificationMessage = document.getElementById('verificationMessage');
+    const submitBtn = document.getElementById('submitBtn');
+    const challengeModal = document.getElementById('challengeModal');
+    const challengeBody = document.getElementById('challengeBody');
+    const verifyBtn = document.getElementById('verifyBtn');
+
+    // ================= PREVIEW UPDATE =================
+    if (firstname) firstname.addEventListener('input', () => {
+      if (firstnamepreview) firstnamepreview.textContent = firstname.value;
+    });
+    
+    if (lastname) lastname.addEventListener('input', () => {
+      if (lastnamepreview) lastnamepreview.textContent = lastname.value;
+    });
+    
+    if (email) email.addEventListener('input', () => {
+      if (emailpreview) emailpreview.textContent = email.value;
+    });
+    
+    if (phonenumber) phonenumber.addEventListener('input', () => {
+      if (phonenumberpreview) phonenumberpreview.textContent = phonenumber.value;
+    });
+    
+    if (staydate) staydate.addEventListener('input', () => {
+      if (staydatepreview) staydatepreview.textContent = staydate.value;
+    });
+    
+    if (message) message.addEventListener('input', () => {
+      if (messagepreview) messagepreview.textContent = message.value;
+    });
+    
+    if (reason) reason.addEventListener('change', () => {
+      const selected = reason.options[reason.selectedIndex]?.text || '';
+      if (reasonpreview) reasonpreview.textContent = selected;
+    });
+
+    // ================= reCAPTCHA FUNCTIONS =================
+    
+    // Start verification when checkbox is clicked
+    function startVerification() {
+      if (isVerifying || isVerified) return;
+      
+      // Set loading state
+      isVerifying = true;
+      if (recaptchaCheckbox) recaptchaCheckbox.classList.add('loading');
+      if (recaptchaStatus) recaptchaStatus.innerHTML = 'Verifying <span class="spinner"></span>';
+      if (recaptchaIcon) recaptchaIcon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      if (verificationMessage) {
+        verificationMessage.className = 'verification-message info';
+        verificationMessage.innerHTML = '<i class="fas fa-info-circle mr-2"></i>Starting verification...';
+      }
+      
+      // Simulate loading (1 second)
+      setTimeout(() => {
+        // Show challenge modal with random verification type
+        showRandomChallenge();
+      }, 1000);
+    }
+    
+    // Show random verification challenge
+    function showRandomChallenge() {
+      const challengeTypes = ['images', 'puzzle', 'math'];
+      const randomType = challengeTypes[Math.floor(Math.random() * challengeTypes.length)];
+      
+      switch(randomType) {
+        case 'images':
+          showImageChallenge();
+          break;
+        case 'puzzle':
+          showPuzzleChallenge();
+          break;
+        case 'math':
+          showMathChallenge();
+          break;
+      }
+      
+      // Show modal
+      if (challengeModal) challengeModal.classList.add('active');
+    }
+    
+    // Image challenge (select all images with cars, etc)
+    function showImageChallenge() {
+      const images = [
+        { id: 1, url: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=150', type: 'car' },
+        { id: 2, url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=150', type: 'car' },
+        { id: 3, url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=150', type: 'car' },
+        { id: 4, url: 'https://images.unsplash.com/photo-1502161254066-6c74afbf0e9a?w=150', type: 'car' },
+        { id: 5, url: 'https://images.unsplash.com/photo-1500595046743-fd4d194d2c04?w=150', type: 'notcar' },
+        { id: 6, url: 'https://images.unsplash.com/photo-1515940175181-51e4a9b2a1d5?w=150', type: 'notcar' },
+        { id: 7, url: 'https://images.unsplash.com/photo-1517519014922-8fc06b814a0e?w=150', type: 'notcar' },
+        { id: 8, url: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=150', type: 'notcar' },
+        { id: 9, url: 'https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?w=150', type: 'car' }
+      ];
+      
+      // Shuffle images
+      const shuffled = [...images].sort(() => Math.random() - 0.5).slice(0, 9);
+      
+      // Set correct answers (images with type 'car')
+      correctAnswers = shuffled.filter(img => img.type === 'car').map(img => img.id);
+      selectedImages = [];
+      
+      let html = `
+        <div class="text-center mb-4">
+          <p class="text-gray-700">Select all images containing <strong class="text-blue-900">cars</strong></p>
+          <p class="text-sm text-gray-500">Click on images to select/deselect</p>
+        </div>
+        <div class="image-grid">
+      `;
+      
+      shuffled.forEach(img => {
+        html += `
+          <div class="grid-item" data-id="${img.id}" onclick="toggleImageSelection(this, ${img.id})">
+            <img src="${img.url}" alt="Challenge image">
+            <div class="checkmark"><i class="fas fa-check"></i></div>
+          </div>
+        `;
+      });
+      
+      html += `</div>`;
+      
+      if (challengeBody) challengeBody.innerHTML = html;
+      if (verifyBtn) verifyBtn.disabled = true;
+      currentChallenge = 'images';
+    }
+    
+    // Toggle image selection
+    function toggleImageSelection(element, imageId) {
+      if (!element) return;
+      
+      if (element.classList.contains('selected')) {
+        element.classList.remove('selected');
+        selectedImages = selectedImages.filter(id => id !== imageId);
+      } else {
+        element.classList.add('selected');
+        selectedImages.push(imageId);
+      }
+      
+      // Enable verify button if at least one image selected
+      if (verifyBtn) verifyBtn.disabled = selectedImages.length === 0;
+    }
+    
+    // Puzzle challenge (slide puzzle)
+    function showPuzzleChallenge() {
+      currentChallenge = 'puzzle';
+      if (verifyBtn) verifyBtn.disabled = false; // Auto-enable for puzzle
+      
+      if (challengeBody) {
+        challengeBody.innerHTML = `
+          <div class="text-center mb-4">
+            <p class="text-gray-700">Solve this simple puzzle</p>
+            <p class="text-sm text-gray-500">Drag the slider to complete the pattern</p>
+          </div>
+          <div class="bg-gray-100 p-6 rounded-lg">
+            <div class="text-center mb-4">
+              <i class="fas fa-puzzle-piece text-6xl text-blue-900"></i>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-sm">0%</span>
+              <input type="range" id="puzzleSlider" class="flex-1" min="0" max="100" value="0">
+              <span class="text-sm">100%</span>
+            </div>
+            <p class="text-center mt-4 text-sm" id="puzzleHint">Slide to 100% to complete</p>
+          </div>
+        `;
+      }
+      
+      // Add event listener to slider
+      setTimeout(() => {
+        const slider = document.getElementById('puzzleSlider');
+        if (slider) {
+          slider.addEventListener('input', function() {
+            const hint = document.getElementById('puzzleHint');
+            if (hint) {
+              if (this.value == 100) {
+                hint.innerHTML = '✅ Puzzle complete! Click Verify';
+                hint.className = 'text-center mt-4 text-sm text-green-600';
+              } else {
+                hint.innerHTML = `Progress: ${this.value}% - Keep sliding`;
+                hint.className = 'text-center mt-4 text-sm text-gray-600';
+              }
+            }
+          });
+        }
+      }, 100);
+    }
+    
+    // Math challenge
+    function showMathChallenge() {
+      const num1 = Math.floor(Math.random() * 10) + 1;
+      const num2 = Math.floor(Math.random() * 10) + 1;
+      const operators = ['+', '-', '×'];
+      const operator = operators[Math.floor(Math.random() * operators.length)];
+      
+      let correctAnswer;
+      switch(operator) {
+        case '+': correctAnswer = num1 + num2; break;
+        case '-': correctAnswer = num1 - num2; break;
+        case '×': correctAnswer = num1 * num2; break;
+      }
+      
+      currentChallenge = 'math';
+      correctAnswers = [correctAnswer];
+      
+      if (challengeBody) {
+        challengeBody.innerHTML = `
+          <div class="text-center mb-4">
+            <p class="text-gray-700">Solve this math problem</p>
+          </div>
+          <div class="bg-gray-100 p-8 rounded-lg text-center">
+            <div class="text-4xl font-bold text-blue-900 mb-4">
+              ${num1} ${operator} ${num2} = ?
+            </div>
+            <input type="number" id="mathAnswer" class="w-32 px-4 py-2 border border-gray-300 rounded-lg text-center text-xl" placeholder="Answer">
+          </div>
+          <p class="text-center text-sm text-gray-500 mt-2">Enter the correct answer</p>
+        `;
+      }
+      
+      if (verifyBtn) verifyBtn.disabled = true;
+      
+      // Enable verify button when answer is entered
+      setTimeout(() => {
+        const answerInput = document.getElementById('mathAnswer');
+        if (answerInput) {
+          answerInput.addEventListener('input', function() {
+            if (verifyBtn) verifyBtn.disabled = this.value === '';
+          });
+        }
+      }, 100);
+    }
+    
+    // Verify challenge answers
+    function verifyChallenge() {
+      let isCorrect = false;
+      
+      switch(currentChallenge) {
+        case 'images':
+          // Check if selected images match correct answers
+          const sortedSelected = [...selectedImages].sort();
+          const sortedCorrect = [...correctAnswers].sort();
+          isCorrect = JSON.stringify(sortedSelected) === JSON.stringify(sortedCorrect);
+          break;
+          
+        case 'puzzle':
+          const slider = document.getElementById('puzzleSlider');
+          isCorrect = slider && slider.value == 100;
+          break;
+          
+        case 'math':
+          const answer = parseInt(document.getElementById('mathAnswer')?.value);
+          isCorrect = answer === correctAnswers[0];
+          break;
+      }
+      
+      if (isCorrect) {
+        // Verification successful
+        isVerified = true;
+        isVerifying = false;
+        
+        // Update UI
+        if (recaptchaCheckbox) {
+          recaptchaCheckbox.classList.remove('loading');
+          recaptchaCheckbox.classList.add('checked');
+        }
+        if (recaptchaStatus) recaptchaStatus.innerHTML = '✓ Verified successfully';
+        if (recaptchaIcon) recaptchaIcon.innerHTML = '<i class="fas fa-check-circle text-green-600"></i>';
+        
+        if (verificationMessage) {
+          verificationMessage.className = 'verification-message success';
+          verificationMessage.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Verification successful! You can now submit the form.';
+        }
+        
+        if (submitBtn) submitBtn.disabled = false;
+        if (verificationStatus) {
+          verificationStatus.innerHTML = '✓ Verified';
+          verificationStatus.className = 'text-green-400';
+        }
+        
+        // Close modal
+        if (challengeModal) challengeModal.classList.remove('active');
+      } else {
+        // Verification failed
+        if (verificationMessage) {
+          verificationMessage.className = 'verification-message error';
+          verificationMessage.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>Verification failed. Please try again.';
+        }
+        
+        // Show error and reset after 2 seconds
+        setTimeout(() => {
+          if (verificationMessage) verificationMessage.className = 'verification-message';
+          resetVerification();
+          if (challengeModal) challengeModal.classList.remove('active');
+        }, 2000);
+      }
+    }
+    
+    // Reset verification
+    function resetVerification() {
+      isVerified = false;
+      isVerifying = false;
+      if (recaptchaCheckbox) recaptchaCheckbox.classList.remove('loading', 'checked');
+      if (recaptchaStatus) recaptchaStatus.innerHTML = "I'm not a robot";
+      if (recaptchaIcon) recaptchaIcon.innerHTML = '<i class="fas fa-square"></i>';
+      if (submitBtn) submitBtn.disabled = true;
+      if (verificationStatus) {
+        verificationStatus.innerHTML = 'Not verified';
+        verificationStatus.className = 'text-yellow-400';
+      }
+    }
+    
+    // Close challenge modal
+    function closeChallenge() {
+      if (challengeModal) challengeModal.classList.remove('active');
+      if (!isVerified) {
+        resetVerification();
+      }
+    }
+    
+    // Handle form submission
+    function handleSubmit(event) {
+      event.preventDefault();
+      
+      if (!isVerified) {
+        alert('Please complete the verification first!');
+        return;
+      }
+      
+      // Get all form data
+      const formData = {
+        firstName: firstname?.value || '',
+        lastName: lastname?.value || '',
+        email: email?.value || '',
+        phone: phonenumber?.value || '',
+        stayDate: staydate?.value || '',
+        message: message?.value || '',
+        reason: reason?.value || ''
+      };
+      
+      // Show success message
+      if (verificationMessage) {
+        verificationMessage.className = 'verification-message success';
+        verificationMessage.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Form submitted successfully! Thank you for contacting us.';
+      }
+      
+      // Reset form after 3 seconds
+      setTimeout(() => {
+        const form = document.getElementById('contactForm');
+        if (form) form.reset();
+        resetVerification();
+        
+        // Clear preview
+        if (firstnamepreview) firstnamepreview.textContent = '';
+        if (lastnamepreview) lastnamepreview.textContent = '';
+        if (emailpreview) emailpreview.textContent = '';
+        if (phonenumberpreview) phonenumberpreview.textContent = '';
+        if (staydatepreview) staydatepreview.textContent = '';
+        if (messagepreview) messagepreview.textContent = '';
+        if (reasonpreview) reasonpreview.textContent = '';
+        
+        if (verificationMessage) verificationMessage.className = 'verification-message';
+      }, 3000);
+      
+      // Log to console (in production, send to server)
+      console.log('Form submitted:', formData);
+    }
+    
+    // Search function
+    function handleSearch() {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput && searchInput.value.trim()) {
+        window.location.href = `shop.html?search=${encodeURIComponent(searchInput.value.trim())}`;
+      }
+    }
+    
+    // Add enter key support for search
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            handleSearch();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

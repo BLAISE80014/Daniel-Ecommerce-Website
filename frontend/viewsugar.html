@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Sugar Page</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="icon" href="sugar.jpeg">
+
+</head>
+
+<body class="bg-gray-50">
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-white shadow p-4 flex flex-wrap justify-between items-center">
+
+<div class="flex items-center gap-3">
+<img src="shopease.png" class="h-12">
+<h1 class="text-blue-900 text-3xl font-bold">DanielTrader</h1>
+</div>
+
+<nav class="flex gap-6 text-blue-900 font-medium">
+<a href="index.html">Home</a>
+<a href="shop.html">Shop</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+</nav>
+
+<div class="flex items-center gap-3">
+<input id="searchInput"
+onkeyup="searchProducts()"
+placeholder="Search product"
+class="border px-3 py-2 rounded">
+
+<button onclick="toggleCart()"
+class="bg-blue-900 text-white px-4 py-2 rounded">
+🛒 Cart (<span id="cartCount">0</span>)
+</button>
+</div>
+
+</header>
+
+<!-- CART PANEL -->
+<div id="cartPanel"
+class="fixed right-0 top-0 h-full w-80 bg-white shadow-xl p-5 hidden overflow-y-auto">
+
+<h2 class="text-2xl font-bold mb-4">Cart Items</h2>
+
+<div id="cartItems"></div>
+
+<hr class="my-4">
+
+<p class="font-bold">Total: $<span id="cartTotal">0</span></p>
+
+<button onclick="toggleCart()"
+class="mt-5 bg-blue-900 text-white w-full py-2 rounded">
+Close Cart
+</button>
+
+</div>
+
+<!-- TITLE -->
+<h1 class="text-center text-5xl text-blue-900 font-bold mt-8">
+Featured Products
+</h1>
+
+<!-- PRODUCTS -->
+<div class="flex flex-wrap justify-center gap-6 mt-12 px-6">
+
+<!-- Product 1 -->
+<div class="product-card border rounded-xl p-4 w-56 text-center"
+data-name="imperial sugar">
+
+<img src="sugar.jpeg" class="h-40 mx-auto">
+
+<h3 class="font-bold">Imperial Sugar</h3>
+<p class="text-blue-700 font-bold">$24</p>
+
+<button onclick="addToCart('Imperial Sugar',24)"
+class="bg-blue-900 text-white px-4 py-1 rounded mt-2">
+Add To Cart
+</button>
+
+</div>
+
+<!-- Product 2 -->
+<div class="product-card border rounded-xl p-4 w-56 text-center"
+data-name="volga sugar">
+
+<img src="sugar3-removebg-preview.png" class="h-40 mx-auto">
+
+<h3 class="font-bold">Volga Sugar</h3>
+<p class="text-blue-700 font-bold">$24</p>
+
+<button onclick="addToCart('Volga Sugar',24)"
+class="bg-blue-900 text-white px-4 py-1 rounded mt-2">
+Add To Cart
+</button>
+
+</div>
+
+<div class="product-card border rounded-xl p-4 w-56 text-center"
+data-name="volga sugar">
+
+<img src="sugar1-removebg-preview.png" class="h-40 mx-auto">
+
+<h3 class="font-bold">Volga Sugar</h3>
+<p class="text-blue-700 font-bold">$24</p>
+
+<button onclick="addToCart('Volga Sugar',24)"
+class="bg-blue-900 text-white px-4 py-1 rounded mt-2">
+Add To Cart
+</button>
+
+</div>
+
+<div class="product-card border rounded-xl p-4 w-56 text-center"
+data-name="volga sugar">
+
+<img src="suagr4.jpeg" class="h-40 mx-auto">
+
+<h3 class="font-bold">Volga Sugar</h3>
+<p class="text-blue-700 font-bold">$24</p>
+
+<button onclick="addToCart('Volga Sugar',24)"
+class="bg-blue-900 text-white px-4 py-1 rounded mt-2">
+Add To Cart
+</button>
+
+</div>
+
+<!-- Product 3 -->
+<div class="product-card border rounded-xl p-4 w-56 text-center"
+data-name="illovo sugar">
+
+<img src="sugar2.jpeg" class="h-40 mx-auto">
+
+<h3 class="font-bold">Illovo Sugar</h3>
+<p class="text-blue-700 font-bold">$24</p>
+
+<button onclick="addToCart('Illovo Sugar',24)"
+class="bg-blue-900 text-white px-4 py-1 rounded mt-2">
+Add To Cart
+</button>
+
+</div>
+
+</div>
+
+<!--footer-->
+  <footer>
+    <!-- Top Footer -->
+    <div class="bg-blue-900 text-white py-10 mt-[10rem]">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+
+        <!-- Brand -->
+        <div>
+          <h2 class="text-xl font-bold mb-3">DanielTrader</h2>
+          <p class="text-sm text-blue-100 leading-relaxed">
+            Lorem ipsum is simply dummy text of the printing and typesetting industry.
+            Lorem Ipsum has been the industry standard dummy text ever since the 1500s.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="font-semibold mb-3">Quick Links</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <a href="index.html" class="hover:text-orange-500 cursor-pointer">Home</a><br>
+            <a href="shop.html" class="hover:text-orange-500 cursor-pointer">Shop</a><br>
+            <a href="about.html" class="hover:text-orange-500 cursor-pointer">About</a><br>
+            <a href="contact.html" class="hover:text-orange-500 cursor-pointer">Contact</a>
+          </ul>
+        </div>
+
+        <!-- Shop Now -->
+        <div>
+          <h3 class="font-semibold mb-3">Shop Now</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li class="hover:text-orange-500 cursor-pointer">Collections</li>
+            <li class="hover:text-orange-500 cursor-pointer">Trending Products</li>
+            <li class="hover:text-orange-500 cursor-pointer">New Arrivals Products</li>
+            <li class="hover:text-orange-500 cursor-pointer">Featured Products</li>
+          </ul>
+        </div>
+
+        <!-- Reach Us -->
+        <div>
+          <h3 class="font-semibold mb-3">Reach Us</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li>📍 4444, Nyagahanga, Gatsibo</li>
+            <li>📞 +250 788 3934 43</li>
+            <li>✉️ danieltrader@gmail.com</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Footer -->
+    <div class="bg-gray-900 text-gray-300 py-4">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-3">
+
+        <p class="text-sm">
+          © 2022 - DanielTrader E-Web IT - E-Commerce. All rights reserved.
+        </p>
+
+        <!-- Social Icons -->
+        <div class="flex space-x-4">
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="hover:text-orange-500"><i class="fab fa-youtube"></i></a>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+<!-- JAVASCRIPT -->
+<script>
+
+let cart = [];
+
+function toggleCart(){
+document.getElementById("cartPanel").classList.toggle("hidden");
+}
+
+function addToCart(name,price){
+
+cart.push({name,price});
+updateCart();
+
+}
+
+function removeItem(index){
+cart.splice(index,1);
+updateCart();
+}
+
+function updateCart(){
+
+let cartItems = document.getElementById("cartItems");
+let totalPrice = 0;
+
+cartItems.innerHTML = "";
+
+cart.forEach((item,index)=>{
+
+totalPrice += item.price;
+
+cartItems.innerHTML += `
+<div class="flex justify-between border-b py-2">
+<span>${item.name}</span>
+<span>$${item.price}</span>
+<button onclick="removeItem(${index})"
+class="text-red-500">Remove</button>
+</div>
+`;
+
+});
+
+document.getElementById("cartTotal").innerText = totalPrice;
+document.getElementById("cartCount").innerText = cart.length;
+
+}
+
+function searchProducts(){
+
+let input = document.getElementById("searchInput").value.toLowerCase();
+let products = document.querySelectorAll(".product-card");
+
+products.forEach(product=>{
+let name = product.dataset.name;
+
+if(name.includes(input)){
+product.style.display="block";
+}else{
+product.style.display="none";
+}
+
+});
+
+}
+
+</script>
+
+</body>
+</html>

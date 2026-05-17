@@ -1,0 +1,2919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DanielTrader - Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
+  <link rel="icon" href="shopease.png">
+  
+  <style>
+    /* Auth Modal Styles */
+    .auth-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .auth-modal-overlay.active {
+      display: flex;
+    }
+    
+    .auth-modal {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 450px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #6b7280;
+    }
+    
+    .close-modal:hover {
+      color: #1e3a8a;
+    }
+    
+    .auth-tab {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .auth-tab button {
+      flex: 1;
+      padding: 0.75rem;
+      font-weight: 600;
+      color: #6b7280;
+      transition: all 0.3s;
+      border-bottom: 2px solid transparent;
+    }
+    
+    .auth-tab button.active {
+      color: #1e3a8a;
+      border-bottom-color: #1e3a8a;
+    }
+    
+    .auth-form {
+      display: none;
+    }
+    
+    .auth-form.active {
+      display: block;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #374151;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      transition: all 0.3s;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #1e3a8a;
+      ring: 2px solid #1e3a8a;
+    }
+    
+    .form-group input:disabled {
+      background-color: #f3f4f6;
+      cursor: not-allowed;
+    }
+    
+    .auth-btn {
+      width: 100%;
+      padding: 0.75rem;
+      background-color: #1e3a8a;
+      color: white;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      transition: all 0.3s;
+    }
+    
+    .auth-btn:hover:not(:disabled) {
+      background-color: #fbbf24;
+      transform: translateY(-2px);
+    }
+    
+    .auth-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .error-message {
+      color: #ef4444;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    
+    .success-message {
+      color: #10b981;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    
+    /* User Menu */
+    .user-menu {
+      position: relative;
+      display: none;
+    }
+    
+    .user-menu.active {
+      display: block;
+    }
+    
+    .user-button {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: #1e3a8a;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .user-button:hover {
+      background-color: #fbbf24;
+    }
+    
+    .user-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      padding: 0.5rem 0;
+      min-width: 200px;
+      margin-top: 0.5rem;
+      display: none;
+      z-index: 1001;
+    }
+    
+    .user-dropdown.active {
+      display: block;
+    }
+    
+    .user-dropdown a, .user-dropdown button {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: #374151;
+      transition: all 0.3s;
+      width: 100%;
+      text-align: left;
+    }
+    
+    .user-dropdown a:hover, .user-dropdown button:hover {
+      background-color: #f3f4f6;
+      color: #1e3a8a;
+    }
+    
+    /* Auth Buttons in Header */
+    .auth-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .auth-buttons.hidden {
+      display: none;
+    }
+    
+    .guest-message {
+      background-color: #fbbf24;
+      color: #92400e;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      margin: 0.5rem 0;
+      font-size: 0.875rem;
+      display: none;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+      animation: slideDown 0.3s ease;
+    }
+    
+    .guest-message.active {
+      display: block;
+    }
+    
+    /* Loading Spinner */
+    .loading-spinner {
+      border: 3px solid #f3f4f6;
+      border-top-color: #1e3a8a;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Success message after signup */
+    .signup-success {
+      background-color: #10b981;
+      color: white;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      display: none;
+    }
+    
+    .signup-success.active {
+      display: block;
+    }
+    
+    /* Profile Modal */
+    .profile-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .profile-modal.active {
+      display: flex;
+    }
+    
+    .profile-content {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideDown {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 1rem;
+    }
+    
+    .profile-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    
+    .profile-close {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #6b7280;
+    }
+    
+    .profile-close:hover {
+      color: #1e3a8a;
+    }
+    
+    /* Profile Avatar with Image */
+    .profile-avatar-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 1.5rem;
+      cursor: pointer;
+    }
+    
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background-color: #1e3a8a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      overflow: hidden;
+      border: 4px solid #e5e7eb;
+      transition: all 0.3s;
+    }
+    
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .profile-avatar:hover {
+      border-color: #fbbf24;
+      transform: scale(1.05);
+    }
+    
+    .avatar-overlay {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background-color: #fbbf24;
+      color: #92400e;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid white;
+      transition: all 0.3s;
+    }
+    
+    .avatar-overlay:hover {
+      background-color: #1e3a8a;
+      color: white;
+      transform: scale(1.1);
+    }
+    
+    /* File Upload */
+    .file-upload {
+      display: none;
+    }
+    
+    .profile-field {
+      margin-bottom: 1.5rem;
+    }
+    
+    .profile-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #374151;
+    }
+    
+    .profile-value {
+      padding: 0.75rem;
+      background-color: #f3f4f6;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+    }
+    
+    .profile-edit-btn {
+      background-color: #fbbf24;
+      color: #92400e;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+    }
+    
+    .profile-edit-btn:hover {
+      background-color: #f59e0b;
+    }
+    
+    .profile-save-btn {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+    }
+    
+    .profile-save-btn:hover {
+      background-color: #fbbf24;
+    }
+    
+    .profile-cancel-btn {
+      background-color: #6b7280;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+    }
+    
+    .profile-cancel-btn:hover {
+      background-color: #4b5563;
+    }
+    
+    .profile-input {
+      display: none;
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #1e3a8a;
+      border-radius: 0.5rem;
+    }
+    
+    .profile-input.active {
+      display: block;
+    }
+    
+    /* Orders Modal */
+    .orders-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .orders-modal.active {
+      display: flex;
+    }
+    
+    .orders-content {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 800px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+    
+    .order-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+    }
+    
+    .order-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      border-color: #1e3a8a;
+    }
+    
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .order-id {
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    
+    .order-status {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .status-delivered {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    .status-shipped {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .order-items {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: #4b5563;
+      padding: 0.25rem 0;
+    }
+    
+    .order-total {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #e5e7eb;
+      font-weight: bold;
+      text-align: right;
+    }
+    
+    .no-orders {
+      text-align: center;
+      padding: 3rem;
+      color: #9ca3af;
+    }
+    
+    .no-orders i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    
+    /* Collection Modal */
+    .collection-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    .collection-modal.active {
+      display: flex;
+    }
+    
+    .collection-content {
+      background: white;
+      border-radius: 1.5rem;
+      max-width: 1000px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+    
+    .collection-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 10;
+    }
+    
+    .collection-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    
+    .collection-close {
+      font-size: 2rem;
+      cursor: pointer;
+      color: #6b7280;
+    }
+    
+    .collection-close:hover {
+      color: #ef4444;
+    }
+    
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .collection-product {
+      border: 1px solid #e5e7eb;
+      border-radius: 1rem;
+      padding: 1rem;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    
+    .collection-product:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      border-color: #1e3a8a;
+    }
+    
+    .collection-product img {
+      height: 120px;
+      width: auto;
+      margin: 0 auto 1rem;
+      object-fit: contain;
+    }
+    
+    .collection-product h3 {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .collection-product .price {
+      color: #1e3a8a;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    
+    .collection-add-btn {
+      background-color: #1e3a8a;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+    
+    .collection-add-btn:hover {
+      background-color: #fbbf24;
+    }
+    
+    .collection-footer {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      bottom: 0;
+      background: white;
+    }
+    
+    /* Explore Modal */
+    .explore-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    .explore-modal.active {
+      display: flex;
+    }
+    
+    .explore-content {
+      background: white;
+      border-radius: 1.5rem;
+      max-width: 1000px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+    
+    .explore-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 10;
+    }
+    
+    .explore-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    
+    .explore-close {
+      font-size: 2rem;
+      cursor: pointer;
+      color: #6b7280;
+    }
+    
+    .explore-close:hover {
+      color: #ef4444;
+    }
+    
+    .info-card {
+      background-color: #f3f4f6;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .service-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .service-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .service-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    
+    /* Swiper */
+    .swiper {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .swiper-slide {
+      text-align: center;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    /* Hero Section Media Queries */
+    @media (max-width: 640px) {
+      .hero-section {
+        height: auto !important;
+        padding: 1.5rem 1rem;
+      }
+      
+      .hero-section .swiper {
+        height: 16rem !important;
+        margin-top: 1rem;
+      }
+      
+      .hero-section .swiper-slide img {
+        height: 8rem !important;
+        object-fit: contain;
+      }
+      
+      .hero-section h1 {
+        font-size: 1.8rem !important;
+      }
+      
+      .hero-section p {
+        font-size: 1.2rem !important;
+      }
+    }
+    
+    @media (min-width: 641px) and (max-width: 768px) {
+      .hero-section {
+        height: 21rem !important;
+      }
+      
+      .hero-section .swiper {
+        height: 18rem !important;
+      }
+      
+      .hero-section .swiper-slide img {
+        height: 9rem !important;
+      }
+    }
+    
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .hero-section {
+        height: 22rem !important;
+      }
+      
+      .hero-section .swiper {
+        height: 19rem !important;
+      }
+      
+      .hero-section .swiper-slide img {
+        height: 10rem !important;
+      }
+    }
+    
+    @media (min-width: 1025px) {
+      .hero-section {
+        height: 23rem !important;
+      }
+      
+      .hero-section .swiper {
+        height: 20rem !important;
+      }
+      
+      .hero-section .swiper-slide img {
+        height: 12rem !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header with Auth and Language Selector -->
+  <header class="sticky top-0 z-50 bg-white shadow">
+    <div class="flex flex-wrap items-center justify-between px-4 md:px-8 py-3 gap-4">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3 hover:opacity-80 transition">
+        <img src="shopease.png" class="h-12" alt="DanielTrader Logo">
+        <h1 class="text-blue-900 text-2xl md:text-3xl font-bold">DanielTrader</h1>
+      </a>
+
+      <!-- Navigation with Protected Links -->
+      <nav class="flex flex-wrap justify-center gap-6 text-blue-900 font-medium">
+        <a href="index.html" class="hover:border-b-2 border-blue-900 font-bold transition" id="navHome">Home</a>
+        <a href="javascript:void(0)" onclick="handleNavigation('shop')" class="hover:border-b-2 border-blue-900 transition" id="navShop">Shop</a>
+        <a href="javascript:void(0)" onclick="handleNavigation('about')" class="hover:border-b-2 border-blue-900 transition" id="navAbout">About</a>
+        <a href="javascript:void(0)" onclick="handleNavigation('contact')" class="hover:border-b-2 border-blue-900 transition" id="navContact">Contact</a>
+      </nav>
+
+      <!-- Search + Auth + Language -->
+      <div class="flex items-center gap-4">
+        <!-- Search -->
+        <div class="flex w-full md:w-auto border rounded overflow-hidden">
+          <input id="searchInput" type="text" placeholder="Search product" class="px-3 py-2 w-full md:w-56 focus:outline-none">
+          <button class="bg-blue-900 text-white px-4 hover:bg-blue-700 transition" onclick="handleSearch()">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="relative">
+          <button onclick="toggleLanguageDropdown()" class="flex items-center gap-1 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg transition">
+            <i class="fas fa-globe text-blue-900"></i>
+            <span id="selectedLanguage">English</span>
+            <i class="fas fa-chevron-down text-xs"></i>
+          </button>
+          <div id="languageDropdown" class="absolute right-0 mt-2 bg-white rounded-lg shadow-lg py-2 w-40 z-50 hidden">
+            <button onclick="changeLanguage('en')" class="block w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-900 transition">
+              🇬🇧 English
+            </button>
+            <button onclick="changeLanguage('fr')" class="block w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-900 transition">
+              🇫🇷 Français
+            </button>
+            <button onclick="changeLanguage('rw')" class="block w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-900 transition">
+              🇷🇼 Kinyarwanda
+            </button>
+          </div>
+        </div>
+
+        <!-- Auth Buttons (visible when not logged in) -->
+        <div id="authButtons" class="auth-buttons">
+          <button onclick="openAuthModal('login')" class="bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-700 transition" id="loginBtn">
+            <i class="fas fa-sign-in-alt mr-2"></i>Login
+          </button>
+          <button onclick="openAuthModal('signup')" class="border border-blue-900 text-blue-900 px-4 py-2 rounded hover:bg-blue-900 hover:text-white transition" id="signupBtn">
+            <i class="fas fa-user-plus mr-2"></i>Sign Up
+          </button>
+        </div>
+
+        <!-- User Menu (visible when logged in) -->
+        <div id="userMenu" class="user-menu">
+          <div class="user-button" onclick="toggleUserDropdown()">
+            <i class="fas fa-user-circle"></i>
+            <span id="userName">User</span>
+            <i class="fas fa-chevron-down text-sm"></i>
+          </div>
+          <div id="userDropdown" class="user-dropdown">
+            <a href="#" onclick="openProfileModal(); return false;" id="myProfileLink"><i class="fas fa-user mr-2"></i>My Profile</a>
+            <a href="#" onclick="openOrdersModal(); return false;" id="myOrdersLink"><i class="fas fa-shopping-bag mr-2"></i>My Orders</a>
+            <hr class="my-2">
+            <button onclick="logout()" id="logoutBtn"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Guest Message -->
+  <div id="guestMessage" class="guest-message">
+    <i class="fas fa-info-circle mr-2"></i>
+    <span id="guestMessageText"></span>
+  </div>
+
+  <!-- Auth Modal (Login/Signup Popup) -->
+  <div id="authModalOverlay" class="auth-modal-overlay" onclick="closeAuthModal()">
+    <div class="auth-modal" onclick="event.stopPropagation()">
+      <span class="close-modal" onclick="closeAuthModal()">&times;</span>
+      
+      <!-- Success message after signup -->
+      <div id="signupSuccessMessage" class="signup-success">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="signupSuccessText">Account created successfully! Please login.</span>
+      </div>
+      
+      <!-- Tabs -->
+      <div class="auth-tab">
+        <button id="loginTab" class="active" onclick="switchAuthTab('login')">Login</button>
+        <button id="signupTab" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm" class="auth-form active">
+        <h3 class="text-2xl font-bold text-center mb-6" id="welcomeBack">Welcome Back!</h3>
+        
+        <div class="form-group">
+          <label id="emailLabel"><i class="fas fa-envelope mr-2"></i>Email</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email">
+          <div id="loginEmailError" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="passwordLabel"><i class="fas fa-lock mr-2"></i>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password">
+          <div id="loginPasswordError" class="error-message"></div>
+        </div>
+
+        <div class="flex justify-between items-center mb-4">
+          <label class="flex items-center">
+            <input type="checkbox" class="mr-2">
+            <span class="text-sm" id="rememberMe">Remember me</span>
+          </label>
+          <a href="#" class="text-sm text-blue-900 hover:underline" id="forgotPassword">Forgot password?</a>
+        </div>
+
+        <button id="loginBtnModal" class="auth-btn" onclick="handleLogin()">
+          <i class="fas fa-sign-in-alt mr-2"></i>Login
+        </button>
+
+        <p class="text-center mt-4 text-sm text-gray-600">
+          <span id="noAccount">Don't have an account?</span>
+          <button onclick="switchAuthTab('signup')" class="text-blue-900 font-bold" id="signupLink">Sign Up</button>
+        </p>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupForm" class="auth-form">
+        <h3 class="text-2xl font-bold text-center mb-6" id="createAccount">Create Account</h3>
+        
+        <div class="form-group">
+          <label id="fullNameLabel"><i class="fas fa-user mr-2"></i>Full Name</label>
+          <input type="text" id="signupName" placeholder="Enter your full name">
+          <div id="signupNameError" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="emailLabel2"><i class="fas fa-envelope mr-2"></i>Email</label>
+          <input type="email" id="signupEmail" placeholder="Enter your email">
+          <div id="signupEmailError" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="phoneLabel"><i class="fas fa-phone mr-2"></i>Phone Number</label>
+          <input type="tel" id="signupPhone" placeholder="078X XXX XXX">
+          <div id="signupPhoneError" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="passwordLabel2"><i class="fas fa-lock mr-2"></i>Password</label>
+          <input type="password" id="signupPassword" placeholder="Create password">
+          <div id="signupPasswordError" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="confirmPasswordLabel"><i class="fas fa-lock mr-2"></i>Confirm Password</label>
+          <input type="password" id="signupConfirmPassword" placeholder="Confirm password">
+          <div id="signupConfirmError" class="error-message"></div>
+        </div>
+
+        <button id="signupBtnModal" class="auth-btn" onclick="handleSignup()">
+          <i class="fas fa-user-plus mr-2"></i>Sign Up
+        </button>
+
+        <p class="text-center mt-4 text-sm text-gray-600">
+          <span id="alreadyAccount">Already have an account?</span>
+          <button onclick="switchAuthTab('login')" class="text-blue-900 font-bold" id="loginLink">Login</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="profile-modal" onclick="closeProfileModal()">
+    <div class="profile-content" onclick="event.stopPropagation()">
+      <div class="profile-header">
+        <div class="profile-title" id="myProfileTitle">
+          <i class="fas fa-user-circle mr-2"></i>My Profile
+        </div>
+        <div class="profile-close" onclick="closeProfileModal()">&times;</div>
+      </div>
+      
+      <!-- Avatar with Upload -->
+      <div class="profile-avatar-container" onclick="document.getElementById('avatarUpload').click()">
+        <div id="profileAvatar" class="profile-avatar">
+          <img id="profileAvatarImg" src="" alt="Profile" style="display: none;">
+          <span id="profileAvatarInitials">JD</span>
+        </div>
+        <div class="avatar-overlay">
+          <i class="fas fa-camera"></i>
+        </div>
+      </div>
+      
+      <!-- Hidden file input -->
+      <input type="file" id="avatarUpload" class="file-upload" accept="image/*" onchange="handleAvatarUpload(event)">
+      
+      <div id="profileViewMode">
+        <div class="profile-field">
+          <label class="profile-label" id="fullNameLabel3"><i class="fas fa-user mr-2"></i>Full Name</label>
+          <div id="profileName" class="profile-value"></div>
+        </div>
+        
+        <div class="profile-field">
+          <label class="profile-label" id="emailLabel3"><i class="fas fa-envelope mr-2"></i>Email</label>
+          <div id="profileEmail" class="profile-value"></div>
+        </div>
+        
+        <div class="profile-field">
+          <label class="profile-label" id="phoneLabel3"><i class="fas fa-phone mr-2"></i>Phone Number</label>
+          <div id="profilePhone" class="profile-value"></div>
+        </div>
+        
+        <div class="profile-field">
+          <label class="profile-label" id="memberSinceLabel"><i class="fas fa-calendar mr-2"></i>Member Since</label>
+          <div id="profileMemberSince" class="profile-value"></div>
+        </div>
+        
+        <button class="profile-edit-btn w-full mt-4" onclick="enableEditMode()" id="editProfileBtn">
+          <i class="fas fa-edit mr-2"></i>Edit Profile
+        </button>
+      </div>
+      
+      <div id="profileEditMode" style="display: none;">
+        <div class="profile-field">
+          <label class="profile-label" id="fullNameLabel4"><i class="fas fa-user mr-2"></i>Full Name</label>
+          <input type="text" id="editName" class="profile-input active" value="">
+        </div>
+        
+        <div class="profile-field">
+          <label class="profile-label" id="emailLabel4"><i class="fas fa-envelope mr-2"></i>Email</label>
+          <input type="email" id="editEmail" class="profile-input active" value="" disabled>
+          <p class="text-xs text-gray-500 mt-1" id="emailCannotChange">Email cannot be changed</p>
+        </div>
+        
+        <div class="profile-field">
+          <label class="profile-label" id="phoneLabel4"><i class="fas fa-phone mr-2"></i>Phone Number</label>
+          <input type="tel" id="editPhone" class="profile-input active" value="">
+        </div>
+        
+        <div class="flex gap-2 mt-4">
+          <button class="profile-save-btn flex-1" onclick="saveProfileChanges()" id="saveChangesBtn">
+            <i class="fas fa-save mr-2"></i>Save Changes
+          </button>
+          <button class="profile-cancel-btn flex-1" onclick="disableEditMode()" id="cancelBtn">
+            <i class="fas fa-times mr-2"></i>Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div id="ordersModal" class="orders-modal" onclick="closeOrdersModal()">
+    <div class="orders-content" onclick="event.stopPropagation()">
+      <div class="profile-header">
+        <div class="profile-title" id="myOrdersTitle">
+          <i class="fas fa-shopping-bag mr-2"></i>My Orders
+        </div>
+        <div class="profile-close" onclick="closeOrdersModal()">&times;</div>
+      </div>
+      
+      <div id="ordersList" class="space-y-4">
+        <!-- Orders will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Collection Modal -->
+  <div id="collectionModal" class="collection-modal" onclick="closeCollectionModal()">
+    <div class="collection-content" onclick="event.stopPropagation()">
+      <div class="collection-header">
+        <div class="collection-title" id="collectionModalTitle">
+          <i class="fas fa-tags mr-2"></i>
+          Collection
+        </div>
+        <div class="collection-close" onclick="closeCollectionModal()">&times;</div>
+      </div>
+      
+      <div id="collectionProductsGrid" class="collection-grid">
+        <!-- Products will be loaded here -->
+      </div>
+      
+      <div class="collection-footer">
+        <span class="text-sm text-gray-600" id="collectionProductCount">0 products</span>
+        <button onclick="window.location.href='shop.html'" class="bg-blue-900 text-white px-6 py-2 rounded-lg hover:bg-orange-500 transition" id="viewAllShopBtn">
+          View All in Shop
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explore Modal -->
+  <div id="exploreModal" class="explore-modal" onclick="closeExploreModal()">
+    <div class="explore-content" onclick="event.stopPropagation()">
+      <div class="explore-header">
+        <div class="explore-title">
+          <i class="fas fa-tools text-orange-500 mr-2"></i>
+          <span id="exploreTitle">Repair Services</span>
+        </div>
+        <div class="explore-close" onclick="closeExploreModal()">&times;</div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Left Column - Info -->
+        <div>
+          <div class="info-card bg-blue-50">
+            <h3 class="text-xl font-bold text-blue-900 mb-3 flex items-center gap-2" id="fastReliable">
+              <i class="fas fa-clock text-orange-500"></i>
+              Fast & Reliable
+            </h3>
+            <p class="text-gray-700" id="fastReliableText">We offer professional repair services for all types of electronics, furniture, and appliances. Our team is available 24/7.</p>
+          </div>
+
+          <div class="info-card bg-green-50">
+            <h3 class="text-xl font-bold text-green-700 mb-3 flex items-center gap-2" id="whatWeRepair">
+              <i class="fas fa-wrench"></i>
+              What We Repair
+            </h3>
+            <ul class="service-list" id="repairList">
+              <li><i class="fas fa-tv text-blue-900 w-6"></i> TVs & Electronics</li>
+              <li><i class="fas fa-couch text-blue-900 w-6"></i> Furniture</li>
+              <li><i class="fas fa-phone-alt text-blue-900 w-6"></i> Mobile Phones</li>
+              <li><i class="fas fa-laptop text-blue-900 w-6"></i> Laptops & Computers</li>
+              <li><i class="fas fa-blender text-blue-900 w-6"></i> Home Appliances</li>
+            </ul>
+          </div>
+
+          <div class="info-card bg-yellow-50">
+            <h3 class="text-xl font-bold text-yellow-700 mb-3 flex items-center gap-2" id="contactUs">
+              <i class="fas fa-phone-alt"></i>
+              Contact Us
+            </h3>
+            <p class="text-gray-700 mb-2"><i class="fas fa-phone mr-2"></i> +250 788 3934 43</p>
+            <p class="text-gray-700 mb-2"><i class="fas fa-envelope mr-2"></i> repairs@danieltrader.com</p>
+            <p class="text-gray-700"><i class="fas fa-map-marker-alt mr-2"></i> 4444, Nyagahanga, Gatsibo</p>
+          </div>
+        </div>
+
+        <!-- Right Column - Products on Sale -->
+        <div>
+          <h3 class="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2" id="productsOnSale">
+            <i class="fas fa-tags text-orange-500"></i>
+            Products on Sale (Up to 70% Off)
+          </h3>
+          
+          <div class="product-grid">
+            <!-- Product 1 -->
+            <div class="border rounded-lg p-3 text-center hover:shadow-lg transition group">
+              <img src="slipper.jpeg" class="h-16 mx-auto object-contain mb-2 group-hover:scale-110 transition" alt="Slippers">
+              <h4 class="font-semibold text-sm">Slippers</h4>
+              <p class="text-blue-900 font-bold">$15 <span class="text-xs text-gray-400 line-through">$50</span></p>
+              <button onclick="addToCart('Slippers', 15)" class="mt-2 bg-blue-900 text-white text-xs px-2 py-1 rounded hover:bg-orange-500 transition w-full">
+                Add to Cart
+              </button>
+            </div>
+            <!-- Product 2 -->
+            <div class="border rounded-lg p-3 text-center hover:shadow-lg transition group">
+              <img src="sandar.jpeg" class="h-16 mx-auto object-contain mb-2 group-hover:scale-110 transition" alt="Sandals">
+              <h4 class="font-semibold text-sm">Sandals</h4>
+              <p class="text-blue-900 font-bold">$18 <span class="text-xs text-gray-400 line-through">$60</span></p>
+              <button onclick="addToCart('Sandals', 18)" class="mt-2 bg-blue-900 text-white text-xs px-2 py-1 rounded hover:bg-orange-500 transition w-full">
+                Add to Cart
+              </button>
+            </div>
+            <!-- Product 3 -->
+            <div class="border rounded-lg p-3 text-center hover:shadow-lg transition group">
+              <img src="babyclothes34.png" class="h-16 mx-auto object-contain mb-2 group-hover:scale-110 transition" alt="Baby Clothes">
+              <h4 class="font-semibold text-sm">Baby Clothes</h4>
+              <p class="text-blue-900 font-bold">$25 <span class="text-xs text-gray-400 line-through">$80</span></p>
+              <button onclick="addToCart('Baby Clothes', 25)" class="mt-2 bg-blue-900 text-white text-xs px-2 py-1 rounded hover:bg-orange-500 transition w-full">
+                Add to Cart
+              </button>
+            </div>
+            <!-- Product 4 -->
+            <div class="border rounded-lg p-3 text-center hover:shadow-lg transition group">
+              <img src="rice23.jpeg" class="h-16 mx-auto object-contain mb-2 group-hover:scale-110 transition" alt="Rice">
+              <h4 class="font-semibold text-sm">Rice (5kg)</h4>
+              <p class="text-blue-900 font-bold">$22 <span class="text-xs text-gray-400 line-through">$45</span></p>
+              <button onclick="addToCart('Rice 5kg', 22)" class="mt-2 bg-blue-900 text-white text-xs px-2 py-1 rounded hover:bg-orange-500 transition w-full">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+
+          <!-- Call to Action -->
+          <div class="mt-6">
+            <button onclick="window.location.href='shop.html?category=all'" class="bg-orange-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-900 transition w-full" id="shopAllBtn">
+              <i class="fas fa-shopping-bag mr-2"></i>
+              Shop All Products
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="bg-blue-900 text-white px-4 md:px-6 py-6 md:py-8 hero-section" style="height: 23rem;">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-4 md:gap-6">
+      
+      <!-- Left Content -->
+      <div class="text-center md:text-left">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold" id="heroTitle">20% OFF</h1>
+        <p class="text-lg sm:text-xl md:text-2xl mt-1 md:mt-2" id="heroSubtitle">On Furniture</p>
+        <button onclick="shopnow()" class="mt-3 md:mt-4 bg-white text-blue-900 px-4 md:px-5 py-1.5 md:py-2 rounded text-sm md:text-base hover:bg-blue-700 hover:text-white transition transform hover:scale-105" id="shopNowBtn">
+          Shop Now
+        </button>
+      </div>
+
+      <!-- Slider -->
+      <div>
+        <div class="swiper mySwiper rounded-xl overflow-hidden h-[20rem]">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <img src="download.png" class="w-full h-28 sm:h-32 md:h-40 lg:h-48 object-contain bg-white/10" alt="slide 1">
+            </div>
+            <div class="swiper-slide">
+              <img src="download (1).png" class="w-full h-28 sm:h-32 md:h-40 lg:h-48 object-contain bg-white/10" alt="slide 2">
+            </div>
+            <div class="swiper-slide">
+              <img src="oilmore-removebg-preview.png" class="w-full h-28 sm:h-32 md:h-40 lg:h-48 object-contain bg-white/10" alt="slide 3">
+            </div>
+            <div class="swiper-slide">
+              <img src="oils.png" class="w-full h-28 sm:h-32 md:h-40 lg:h-48 object-contain bg-white/10" alt="slide 4">
+            </div>
+            <div class="swiper-slide">
+              <img src="babyclothes34.png" class="w-full h-28 sm:h-32 md:h-40 lg:h-48 object-contain bg-white/10" alt="slide 5">
+            </div>
+            <div class="swiper-slide">
+              <img src="rice23.jpeg" class="w-full h-28 sm:h-32 md:h-40 lg:h-48 object-contain bg-white/10" alt="slide 6">
+            </div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Categories -->
+  <section class="px-6 mt-10">
+    <h1 class="text-blue-900 text-4xl font-bold mb-8" id="categoriesTitle">Popular Categories</h1>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+      
+      <!-- Sugar -->
+      <div class="border border-blue-200 rounded-xl p-4 text-center shadow hover:scale-105 transition cursor-pointer group" 
+           onclick="handleCategoryClick('sugar')">
+        <img src="sugar.jpeg" class="h-20 sm:h-24 mx-auto mb-3 object-contain group-hover:scale-110 transition" alt="Sugar">
+        <p class="font-bold text-lg sm:text-xl" id="sugarCategory">Sugar</p>
+        <div class="mt-3 bg-blue-900 text-white px-3 py-1.5 rounded text-sm sm:text-base hover:bg-orange-500 transition w-full viewMoreBtn">
+          View More
+        </div>
+      </div>
+
+      <!-- Oil -->
+      <div class="border border-blue-200 rounded-xl p-4 text-center shadow hover:scale-105 transition cursor-pointer group" 
+           onclick="handleCategoryClick('oil')">
+        <img src="oil1.jpeg" class="h-20 sm:h-24 mx-auto mb-3 object-contain group-hover:scale-110 transition" alt="Oil">
+        <p class="font-bold text-lg sm:text-xl" id="oilCategory">Oil</p>
+        <div class="mt-3 bg-blue-900 text-white px-3 py-1.5 rounded text-sm sm:text-base hover:bg-orange-500 transition w-full viewMoreBtn">
+          View More
+        </div>
+      </div>
+
+      <!-- Body Lotion -->
+      <div class="border border-blue-200 rounded-xl p-4 text-center shadow hover:scale-105 transition cursor-pointer group" 
+           onclick="handleCategoryClick('lotion')">
+        <img src="dashboardbackground-removebg-preview.png" class="h-20 sm:h-24 mx-auto mb-3 object-contain group-hover:scale-110 transition" alt="Body Lotion">
+        <p class="font-bold text-lg sm:text-xl" id="lotionCategory">Body Lotion</p>
+        <div class="mt-3 bg-blue-900 text-white px-3 py-1.5 rounded text-sm sm:text-base hover:bg-orange-500 transition w-full viewMoreBtn">
+          View More
+        </div>
+      </div>
+
+      <!-- Baby Clothes -->
+      <div class="border border-blue-200 rounded-xl p-4 text-center shadow hover:scale-105 transition cursor-pointer group" 
+           onclick="handleCategoryClick('clothes')">
+        <img src="babyclothes-removebg-preview.png" class="h-20 sm:h-24 mx-auto mb-3 object-contain group-hover:scale-110 transition" alt="Baby Clothes">
+        <p class="font-bold text-lg sm:text-xl" id="clothesCategory">Baby Clothes</p>
+        <div class="mt-3 bg-blue-900 text-white px-3 py-1.5 rounded text-sm sm:text-base hover:bg-orange-500 transition w-full viewMoreBtn">
+          View More
+        </div>
+      </div>
+
+      <!-- Slipper -->
+      <div class="border border-blue-200 rounded-xl p-4 text-center shadow hover:scale-105 transition cursor-pointer group" 
+           onclick="handleCategoryClick('slipper')">
+        <img src="sandar.jpeg" class="h-20 sm:h-24 mx-auto mb-3 object-contain group-hover:scale-110 transition" alt="Slipper">
+        <p class="font-bold text-lg sm:text-xl" id="slipperCategory">Slipper</p>
+        <div class="mt-3 bg-blue-900 text-white px-3 py-1.5 rounded text-sm sm:text-base hover:bg-orange-500 transition w-full viewMoreBtn">
+          View More
+        </div>
+      </div>
+
+      <!-- Rice -->
+      <div class="border border-blue-200 rounded-xl p-4 text-center shadow hover:scale-105 transition cursor-pointer group" 
+           onclick="handleCategoryClick('rice')">
+        <img src="tanzania_rice-removebg-preview.png" class="h-20 sm:h-24 mx-auto mb-3 object-contain group-hover:scale-110 transition" alt="Rice">
+        <p class="font-bold text-lg sm:text-xl" id="riceCategory">Rice</p>
+        <div class="mt-3 bg-blue-900 text-white px-3 py-1.5 rounded text-sm sm:text-base hover:bg-orange-500 transition w-full viewMoreBtn">
+          View More
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Repair Services Banner -->
+  <div class="relative mt-12">
+    <img src="other2clothes.jpeg" class="w-full h-64 md:h-80 object-cover rounded" alt="Repair Services">
+    <div class="absolute inset-0 flex flex-col justify-center items-center md:items-start text-center md:text-left px-6 md:px-16">
+      <h4 class="text-white text-lg md:text-xl font-bold" id="repairServicesTitle">Repair Services</h4>
+      <h2 class="text-white text-2xl md:text-5xl font-bold mt-2">
+        <span id="upToText">Up to</span> <span class="text-orange-500" id="offText">70% Off</span> - <span id="allProductsText">All Products</span>
+      </h2>
+      <button onclick="openExploreModal()" class="mt-6 bg-white text-[#088178] px-6 py-2 rounded hover:bg-[#088178] hover:text-white transition duration-500 transform hover:scale-105" id="exploreMoreBtn">
+        Explore More
+      </button>
+    </div>
+  </div>
+
+  <!-- Newsletter Signup Section -->
+  <div class="bg-[#041e42] mt-16 py-10 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+      <!-- Text Section -->
+      <div class="text-center md:text-left">
+        <h4 class="text-white font-bold text-xl md:text-2xl" id="newsletterTitle">Sign Up For Newsletters</h4>
+        <p class="text-white mt-2 text-sm md:text-base">
+          <span id="newsletterText">Get E-mail updates about our latest shop and</span>
+          <span class="text-orange-500 font-bold" id="specialOffers">special offers.</span>
+        </p>
+      </div>
+      <!-- Input Section -->
+      <div class="flex w-full md:w-[40%]">
+        <input id="newsletterEmail" type="text" placeholder="Your email address" class="h-[3.125rem] w-full px-3 rounded-l text-sm md:text-base">
+        <button type="button" onclick="handleNewsletterSignup()" class="bg-[#088178] w-[7rem] text-white font-bold rounded-r hover:bg-blue-700 transition" id="newsletterBtn">
+          Sign Up
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collection Products -->
+  <div class="max-w-7xl mx-auto px-4 mt-16">
+    <div class="grid sm:grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <!-- First Card (Slippers Category) -->
+      <div class="group flex flex-col md:flex-row bg-gradient-to-r from-blue-500 to-blue-700 p-6 rounded-lg items-center cursor-pointer hover:shadow-2xl transition-all duration-300 transform hover:scale-105" 
+           onclick="handleCollectionClick('slippers')">
+        
+        <!-- Left Text -->
+        <div class="flex flex-col justify-between flex-1 text-center md:text-left">
+          <div>
+            <h4 class="text-lg font-semibold uppercase text-white flex items-center gap-2 justify-center md:justify-start" id="crazyDeals1">
+              <i class="fas fa-tag"></i>
+              Crazy Deals
+            </h4>
+            <h2 class="text-2xl md:text-3xl font-bold my-2 text-white" id="buy1Get1_1">Buy 1 Get 1 Free</h2>
+            <span class="text-white/90 text-sm md:text-base block" id="bestSlippers">
+              <i class="fas fa-check-circle mr-1"></i>
+              The best slippers on sale
+            </span>
+          </div>
+          
+          <!-- Collection Button -->
+          <button class="mt-6 md:mt-4 h-10 w-40 mx-auto md:mx-0 border-2 border-white font-bold rounded-lg text-white transition-all duration-300 group-hover:bg-white group-hover:text-blue-900 hover:shadow-lg" 
+                  onclick="event.stopPropagation(); handleCollectionClick('slippers')" id="collectionBtn1">
+            <i class="fas fa-eye mr-2"></i>
+            Collection
+          </button>
+        </div>
+
+        <!-- Image -->
+        <div class="w-full md:w-1/2 mt-6 md:mt-0 flex justify-center">
+          <img src="slipper.jpeg" 
+               class="h-48 md:h-64 w-auto object-cover rounded-lg transform group-hover:rotate-3 transition-transform duration-300" 
+               alt="Slippers Collection">
+        </div>
+      </div>
+
+      <!-- Second Card (Sandals Category) -->
+      <div class="group flex flex-col md:flex-row bg-gradient-to-r from-red-500 to-red-700 p-6 rounded-lg items-center cursor-pointer hover:shadow-2xl transition-all duration-300 transform hover:scale-105" 
+           onclick="handleCollectionClick('sandals')">
+        
+        <!-- Left Text -->
+        <div class="flex flex-col justify-between flex-1 text-center md:text-left">
+          <div>
+            <h4 class="text-lg font-semibold uppercase text-white flex items-center gap-2 justify-center md:justify-start" id="flashSale">
+              <i class="fas fa-bolt"></i>
+              Flash Sale
+            </h4>
+            <h2 class="text-2xl md:text-3xl font-bold my-2 text-white" id="upTo50">Up to 50% Off</h2>
+            <span class="text-white/90 text-sm md:text-base block" id="premiumSandals">
+              <i class="fas fa-check-circle mr-1"></i>
+              Premium quality sandals
+            </span>
+          </div>
+          
+          <!-- Collection Button -->
+          <button class="mt-6 md:mt-4 h-10 w-40 mx-auto md:mx-0 border-2 border-white font-bold rounded-lg text-white transition-all duration-300 group-hover:bg-white group-hover:text-red-700 hover:shadow-lg" 
+                  onclick="event.stopPropagation(); handleCollectionClick('sandals')" id="collectionBtn2">
+            <i class="fas fa-eye mr-2"></i>
+            Collection
+          </button>
+        </div>
+
+        <!-- Image -->
+        <div class="w-full md:w-1/2 mt-6 md:mt-0 flex justify-center">
+          <img src="sandar.jpeg" 
+               class="h-48 md:h-64 w-auto object-cover rounded-lg transform group-hover:rotate-3 transition-transform duration-300" 
+               alt="Sandals Collection">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="bg-blue-900 text-white py-10 mt-[10rem]">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+            <img src="shopease.png" class="h-8" alt="DanielTrader">
+            <span id="footerBrand">DanielTrader</span>
+          </h2>
+          <p class="text-sm text-blue-100 leading-relaxed" id="footerText">
+            Lorem ipsum is simply dummy text of the printing and typesetting industry.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold mb-3" id="quickLinks">Quick Links</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li><a href="javascript:void(0)" onclick="handleNavigation('index')" class="hover:text-orange-500 transition inline-block hover:translate-x-1" id="footerHome">Home</a></li>
+            <li><a href="javascript:void(0)" onclick="handleNavigation('shop')" class="hover:text-orange-500 transition inline-block hover:translate-x-1" id="footerShop">Shop</a></li>
+            <li><a href="javascript:void(0)" onclick="handleNavigation('about')" class="hover:text-orange-500 transition inline-block hover:translate-x-1" id="footerAbout">About</a></li>
+            <li><a href="javascript:void(0)" onclick="handleNavigation('contact')" class="hover:text-orange-500 transition inline-block hover:translate-x-1" id="footerContact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold mb-3" id="shopNowFooter">Shop Now</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1" id="collectionsFooter">Collections</li>
+            <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1" id="trendingFooter">Trending Products</li>
+            <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1" id="newArrivalsFooter">New Arrivals</li>
+            <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1" id="featuredFooter">Featured Products</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold mb-3" id="reachUs">Reach Us</h3>
+          <ul class="space-y-2 text-sm text-blue-100">
+            <li class="flex items-center gap-2"><i class="fas fa-map-marker-alt w-4"></i>4444, Nyagahanga, Gatsibo</li>
+            <li class="flex items-center gap-2"><i class="fas fa-phone w-4"></i>+250 788 3934 43</li>
+            <li class="flex items-center gap-2"><i class="fas fa-envelope w-4"></i>danieltrader@gmail.com</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-900 text-gray-300 py-4">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-3">
+        <p class="text-sm" id="rightsReserved">© 2026 - DanielTrader E-Web IT - E-Commerce. All rights reserved.</p>
+        <div class="flex space-x-4">
+          <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ================= LANGUAGE TRANSLATIONS =================
+    const translations = {
+      en: {
+        // Navigation
+        home: "Home",
+        shop: "Shop",
+        about: "About",
+        contact: "Contact",
+        search: "Search product",
+        login: "Login",
+        signup: "Sign Up",
+        logout: "Logout",
+        myProfile: "My Profile",
+        myOrders: "My Orders",
+        
+        // Hero Section
+        heroTitle: "20% OFF",
+        heroSubtitle: "On Furniture",
+        shopNow: "Shop Now",
+        
+        // Categories
+        popularCategories: "Popular Categories",
+        sugar: "Sugar",
+        oil: "Oil",
+        bodyLotion: "Body Lotion",
+        babyClothes: "Baby Clothes",
+        slipper: "Slipper",
+        rice: "Rice",
+        viewMore: "View More",
+        
+        // Repair Services Banner
+        repairServices: "Repair Services",
+        upTo: "Up to",
+        off: "70% Off",
+        allProducts: "All Products",
+        exploreMore: "Explore More",
+        
+        // Newsletter
+        signUpNewsletter: "Sign Up For Newsletters",
+        getEmailUpdates: "Get E-mail updates about our latest shop and",
+        specialOffers: "special offers.",
+        yourEmail: "Your email address",
+        
+        // Collection Cards
+        crazyDeals: "Crazy Deals",
+        buy1Get1: "Buy 1 Get 1 Free",
+        bestSlippers: "The best slippers on sale",
+        flashSale: "Flash Sale",
+        upTo50: "Up to 50% Off",
+        premiumSandals: "Premium quality sandals",
+        collection: "Collection",
+        
+        // Guest Messages
+        pleaseLogin: "Please login to view",
+        loginSuccess: "Login successful! Welcome back!",
+        logoutSuccess: "You have been logged out",
+        accountCreated: "Account created! Please login to continue.",
+        
+        // Auth Modal
+        welcomeBack: "Welcome Back!",
+        email: "Email",
+        password: "Password",
+        rememberMe: "Remember me",
+        forgotPassword: "Forgot password?",
+        noAccount: "Don't have an account?",
+        createAccount: "Create Account",
+        fullName: "Full Name",
+        phoneNumber: "Phone Number",
+        confirmPassword: "Confirm Password",
+        alreadyHaveAccount: "Already have an account?",
+        
+        // Footer
+        quickLinks: "Quick Links",
+        shopNowFooter: "Shop Now",
+        collections: "Collections",
+        trendingProducts: "Trending Products",
+        newArrivals: "New Arrivals",
+        featuredProducts: "Featured Products",
+        reachUs: "Reach Us",
+        rightsReserved: "© 2026 - DanielTrader E-Web IT - E-Commerce. All rights reserved.",
+        
+        // Profile Modal
+        myProfile: "My Profile",
+        memberSince: "Member Since",
+        editProfile: "Edit Profile",
+        saveChanges: "Save Changes",
+        cancel: "Cancel",
+        emailCannotBeChanged: "Email cannot be changed",
+        
+        // Orders Modal
+        myOrders: "My Orders",
+        noOrders: "No orders yet",
+        startShopping: "Start shopping to see your orders here!",
+        order: "Order",
+        date: "Date",
+        total: "Total",
+        payment: "Payment",
+        delivered: "Delivered",
+        shipped: "Shipped",
+        pending: "Pending",
+        
+        // Explore Modal
+        fastReliable: "Fast & Reliable",
+        fastReliableText: "We offer professional repair services for all types of electronics, furniture, and appliances. Our team is available 24/7.",
+        whatWeRepair: "What We Repair",
+        repairList: {
+          tv: "TVs & Electronics",
+          furniture: "Furniture",
+          phones: "Mobile Phones",
+          laptops: "Laptops & Computers",
+          appliances: "Home Appliances"
+        },
+        contactUs: "Contact Us",
+        productsOnSale: "Products on Sale (Up to 70% Off)",
+        shopAllProducts: "Shop All Products",
+      },
+      fr: {
+        // Navigation
+        home: "Accueil",
+        shop: "Boutique",
+        about: "À propos",
+        contact: "Contact",
+        search: "Rechercher un produit",
+        login: "Connexion",
+        signup: "S'inscrire",
+        logout: "Déconnexion",
+        myProfile: "Mon Profil",
+        myOrders: "Mes Commandes",
+        
+        // Hero Section
+        heroTitle: "20% DE RÉDUCTION",
+        heroSubtitle: "Sur les meubles",
+        shopNow: "Acheter maintenant",
+        
+        // Categories
+        popularCategories: "Catégories populaires",
+        sugar: "Sucre",
+        oil: "Huile",
+        bodyLotion: "Lotion corporelle",
+        babyClothes: "Vêtements bébé",
+        slipper: "Chaussons",
+        rice: "Riz",
+        viewMore: "Voir plus",
+        
+        // Repair Services Banner
+        repairServices: "Services de réparation",
+        upTo: "Jusqu'à",
+        off: "70% de réduction",
+        allProducts: "Tous les produits",
+        exploreMore: "Explorer",
+        
+        // Newsletter
+        signUpNewsletter: "Inscrivez-vous aux newsletters",
+        getEmailUpdates: "Recevez des mises à jour par e-mail sur notre dernière boutique et",
+        specialOffers: "offres spéciales.",
+        yourEmail: "Votre adresse e-mail",
+        
+        // Collection Cards
+        crazyDeals: "Offres folles",
+        buy1Get1: "Achetez 1 obtenez 1 gratuit",
+        bestSlippers: "Les meilleurs chaussons en vente",
+        flashSale: "Vente flash",
+        upTo50: "Jusqu'à 50% de réduction",
+        premiumSandals: "Sandales de qualité supérieure",
+        collection: "Collection",
+        
+        // Guest Messages
+        pleaseLogin: "Veuillez vous connecter pour voir",
+        loginSuccess: "Connexion réussie! Bon retour!",
+        logoutSuccess: "Vous avez été déconnecté",
+        accountCreated: "Compte créé! Veuillez vous connecter pour continuer.",
+        
+        // Auth Modal
+        welcomeBack: "Bon retour!",
+        email: "E-mail",
+        password: "Mot de passe",
+        rememberMe: "Se souvenir de moi",
+        forgotPassword: "Mot de passe oublié?",
+        noAccount: "Vous n'avez pas de compte?",
+        createAccount: "Créer un compte",
+        fullName: "Nom complet",
+        phoneNumber: "Numéro de téléphone",
+        confirmPassword: "Confirmer le mot de passe",
+        alreadyHaveAccount: "Vous avez déjà un compte?",
+        
+        // Footer
+        quickLinks: "Liens rapides",
+        shopNowFooter: "Acheter maintenant",
+        collections: "Collections",
+        trendingProducts: "Produits tendance",
+        newArrivals: "Nouveautés",
+        featuredProducts: "Produits vedettes",
+        reachUs: "Nous contacter",
+        rightsReserved: "© 2026 - DanielTrader E-Web IT - E-Commerce. Tous droits réservés.",
+        
+        // Profile Modal
+        myProfile: "Mon Profil",
+        memberSince: "Membre depuis",
+        editProfile: "Modifier le profil",
+        saveChanges: "Enregistrer",
+        cancel: "Annuler",
+        emailCannotBeChanged: "L'e-mail ne peut pas être modifié",
+        
+        // Orders Modal
+        myOrders: "Mes Commandes",
+        noOrders: "Aucune commande",
+        startShopping: "Commencez à magasiner pour voir vos commandes!",
+        order: "Commande",
+        date: "Date",
+        total: "Total",
+        payment: "Paiement",
+        delivered: "Livré",
+        shipped: "Expédié",
+        pending: "En attente",
+        
+        // Explore Modal
+        fastReliable: "Rapide et fiable",
+        fastReliableText: "Nous offrons des services de réparation professionnels pour tous types d'électronique, de meubles et d'appareils électroménagers. Notre équipe est disponible 24/7.",
+        whatWeRepair: "Ce que nous réparons",
+        repairList: {
+          tv: "TV et électronique",
+          furniture: "Meubles",
+          phones: "Téléphones mobiles",
+          laptops: "Ordinateurs portables",
+          appliances: "Appareils ménagers"
+        },
+        contactUs: "Contactez-nous",
+        productsOnSale: "Produits en vente (jusqu'à 70% de réduction)",
+        shopAllProducts: "Tous les produits",
+      },
+      rw: {
+        // Navigation
+        home: "Ahabanza",
+        shop: "Ubucuruzi",
+        about: "Ibyerekeye",
+        contact: "Twandikire",
+        search: "Shakisha ibicuruzwa",
+        login: "Injira",
+        signup: "Iyandikishe",
+        logout: "Sohoka",
+        myProfile: "Umwirondoro",
+        myOrders: "Ibyaguzwe",
+        
+        // Hero Section
+        heroTitle: "20% KUGABANYIJWE",
+        heroSubtitle: "Ku bikoresho byo mu nzu",
+        shopNow: "Gura nonaha",
+        
+        // Categories
+        popularCategories: "Ibyiciro bikunzwe",
+        sugar: "Isukari",
+        oil: "Amavuta",
+        bodyLotion: "Lotion y'umubiri",
+        babyClothes: "Imyambaro y'abana",
+        slipper: "Indoto",
+        rice: "Umusaruro",
+        viewMore: "Reba byinshi",
+        
+        // Repair Services Banner
+        repairServices: "Serivisi zo gutunganya",
+        upTo: "Kugeza kuri",
+        off: "70% kugabanyijwe",
+        allProducts: "Ibicuruzwa byose",
+        exploreMore: "Shakisha byinshi",
+        
+        // Newsletter
+        signUpNewsletter: "Iyandikishe kuri Newsletter",
+        getEmailUpdates: "Akira amakuru kuri e-mail yerekeye ibicuruzwa bishya na",
+        specialOffers: "amahirwe adasanzwe.",
+        yourEmail: "Aderesi ya e-mail",
+        
+        // Collection Cards
+        crazyDeals: "Amahirwe adasanzwe",
+        buy1Get1: "Gura kimwe ubone icyakubiri kubuntu",
+        bestSlippers: "Indoto nziza zigurishwa",
+        flashSale: "Igurisha ryihuse",
+        upTo50: "Kugeza kuri 50% kugabanyijwe",
+        premiumSandals: "Inkweto z'ikigero cyisumbuye",
+        collection: "Ibyegeranyo",
+        
+        // Guest Messages
+        pleaseLogin: "Injira mbere yo kureba",
+        loginSuccess: "Winjiye neza! Murakaza neza!",
+        logoutSuccess: "Wasohotse",
+        accountCreated: "Konti yawe yaremye! Injira ukomeze.",
+        
+        // Auth Modal
+        welcomeBack: "Murakaza neza!",
+        email: "E-mail",
+        password: "Ijambo ry'ibanga",
+        rememberMe: "Unibuke",
+        forgotPassword: "Wibagiwe ijambo ry'ibanga?",
+        noAccount: "Nta konti ufite?",
+        createAccount: "Fungura konti",
+        fullName: "Izina ryuzuye",
+        phoneNumber: "Nomero ya telephone",
+        confirmPassword: "Emeza ijambo ry'ibanga",
+        alreadyHaveAccount: "Ufite konti?",
+        
+        // Footer
+        quickLinks: "Ihuza ryihuse",
+        shopNowFooter: "Gura nonaha",
+        collections: "Ibyegeranyo",
+        trendingProducts: "Ibicuruzwa bikunzwe",
+        newArrivals: "Ibishya",
+        featuredProducts: "Iby'umwihariko",
+        reachUs: "Twandikire",
+        rightsReserved: "© 2026 - DanielTrader E-Web IT - E-Commerce. Uburenganzira bwose bwubuze.",
+        
+        // Profile Modal
+        myProfile: "Umwirondoro",
+        memberSince: "Muri konti kuva",
+        editProfile: "Hindura umwirondoro",
+        saveChanges: "Bika",
+        cancel: "Reka",
+        emailCannotBeChanged: "E-mail ntabwo ishobora guhindurwa",
+        
+        // Orders Modal
+        myOrders: "Ibyaguzwe",
+        noOrders: "Nta kintu waguze",
+        startShopping: "Tangira kugura urebe ibyo waguze!",
+        order: "Order",
+        date: "Itariki",
+        total: "Igiteranyo",
+        payment: "Uburyo bwo kwishyura",
+        delivered: "Byageze",
+        shipped: "Biri mu nzira",
+        pending: "Birategereje",
+        
+        // Explore Modal
+        fastReliable: "Byihuse kandi byizewe",
+        fastReliableText: "Duha serivisi z'ubwiza zo gutunganya ibikoresho bya elegitoroniki, intebe, na mashini. Itsinda ryacu riraboneka 24/7.",
+        whatWeRepair: "Ibyo dutunganya",
+        repairList: {
+          tv: "TV na elegitoroniki",
+          furniture: "Intebe",
+          phones: "Telefone",
+          laptops: "Mudasobwa",
+          appliances: "Mashini zo mu rugo"
+        },
+        contactUs: "Twandikire",
+        productsOnSale: "Ibicuruzwa ku giciro (Kugeza 70% kugabanyijwe)",
+        shopAllProducts: "Reba ibicuruzwa byose",
+      }
+    };
+
+    let currentLanguage = localStorage.getItem('language') || 'en';
+
+    // ================= LANGUAGE FUNCTIONS =================
+    function toggleLanguageDropdown() {
+      const dropdown = document.getElementById('languageDropdown');
+      if (dropdown) dropdown.classList.toggle('hidden');
+    }
+
+    function changeLanguage(lang) {
+      currentLanguage = lang;
+      localStorage.setItem('language', lang);
+      
+      // Update selected language text
+      const langNames = { en: 'English', fr: 'Français', rw: 'Kinyarwanda' };
+      const selectedLangEl = document.getElementById('selectedLanguage');
+      if (selectedLangEl) selectedLangEl.textContent = langNames[lang];
+      
+      // Hide dropdown
+      const dropdown = document.getElementById('languageDropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+      
+      // Update all translatable elements
+      updateLanguage();
+    }
+
+    function updateLanguage() {
+      const t = translations[currentLanguage];
+      
+      // Update navigation
+      updateElementText('navHome', t.home);
+      updateElementText('navShop', t.shop);
+      updateElementText('navAbout', t.about);
+      updateElementText('navContact', t.contact);
+      updateElementPlaceholder('searchInput', t.search);
+      updateElementText('loginBtn', t.login);
+      updateElementText('signupBtn', t.signup);
+      updateElementText('logoutBtn', t.logout);
+      updateElementText('myProfileLink', t.myProfile);
+      updateElementText('myOrdersLink', t.myOrders);
+      
+      // Update hero section
+      updateElementText('heroTitle', t.heroTitle);
+      updateElementText('heroSubtitle', t.heroSubtitle);
+      updateElementText('shopNowBtn', t.shopNow);
+      
+      // Update categories
+      updateElementText('categoriesTitle', t.popularCategories);
+      updateElementText('sugarCategory', t.sugar);
+      updateElementText('oilCategory', t.oil);
+      updateElementText('lotionCategory', t.bodyLotion);
+      updateElementText('clothesCategory', t.babyClothes);
+      updateElementText('slipperCategory', t.slipper);
+      updateElementText('riceCategory', t.rice);
+      updateAllElementsText('viewMoreBtn', t.viewMore);
+      
+      // Update repair services banner
+      updateElementText('repairServicesTitle', t.repairServices);
+      updateElementText('upToText', t.upTo);
+      updateElementText('offText', t.off);
+      updateElementText('allProductsText', t.allProducts);
+      updateElementText('exploreMoreBtn', t.exploreMore);
+      
+      // Update newsletter
+      updateElementText('newsletterTitle', t.signUpNewsletter);
+      updateElementText('newsletterText', t.getEmailUpdates);
+      updateElementText('specialOffers', t.specialOffers);
+      updateElementPlaceholder('newsletterEmail', t.yourEmail);
+      updateElementText('newsletterBtn', t.signup);
+      
+      // Update collection cards
+      updateElementText('crazyDeals1', t.crazyDeals);
+      updateElementText('buy1Get1_1', t.buy1Get1);
+      updateElementText('bestSlippers', t.bestSlippers);
+      updateElementText('collectionBtn1', t.collection);
+      updateElementText('flashSale', t.flashSale);
+      updateElementText('upTo50', t.upTo50);
+      updateElementText('premiumSandals', t.premiumSandals);
+      updateElementText('collectionBtn2', t.collection);
+      
+      // Update footer
+      updateElementText('footerBrand', t.home);
+      updateElementText('quickLinks', t.quickLinks);
+      updateElementText('footerHome', t.home);
+      updateElementText('footerShop', t.shop);
+      updateElementText('footerAbout', t.about);
+      updateElementText('footerContact', t.contact);
+      updateElementText('shopNowFooter', t.shopNowFooter);
+      updateElementText('collectionsFooter', t.collections);
+      updateElementText('trendingFooter', t.trendingProducts);
+      updateElementText('newArrivalsFooter', t.newArrivals);
+      updateElementText('featuredFooter', t.featuredProducts);
+      updateElementText('reachUs', t.reachUs);
+      updateElementText('rightsReserved', t.rightsReserved);
+      
+      // Update auth modal
+      updateElementText('welcomeBack', t.welcomeBack);
+      updateElementText('emailLabel', t.email);
+      updateElementText('passwordLabel', t.password);
+      updateElementText('rememberMe', t.rememberMe);
+      updateElementText('forgotPassword', t.forgotPassword);
+      updateElementText('noAccount', t.noAccount);
+      updateElementText('signupLink', t.signup);
+      updateElementText('createAccount', t.createAccount);
+      updateElementText('fullNameLabel', t.fullName);
+      updateElementText('phoneLabel', t.phoneNumber);
+      updateElementText('confirmPasswordLabel', t.confirmPassword);
+      updateElementText('alreadyAccount', t.alreadyHaveAccount);
+      updateElementText('loginLink', t.login);
+      
+      // Update profile modal
+      updateElementText('myProfileTitle', t.myProfile);
+      updateElementText('memberSinceLabel', t.memberSince);
+      updateElementText('editProfileBtn', t.editProfile);
+      updateElementText('saveChangesBtn', t.saveChanges);
+      updateElementText('cancelBtn', t.cancel);
+      updateElementText('emailCannotChange', t.emailCannotBeChanged);
+      
+      // Update orders modal
+      updateElementText('myOrdersTitle', t.myOrders);
+      
+      // Update explore modal
+      updateElementText('fastReliable', t.fastReliable);
+      updateElementText('fastReliableText', t.fastReliableText);
+      updateElementText('whatWeRepair', t.whatWeRepair);
+      updateElementText('contactUs', t.contactUs);
+      updateElementText('productsOnSale', t.productsOnSale);
+      updateElementText('shopAllBtn', t.shopAllProducts);
+      
+      // Update repair list items
+      const repairItems = document.querySelectorAll('#repairList li');
+      if (repairItems.length >= 5) {
+        repairItems[0].innerHTML = `<i class="fas fa-tv text-blue-900 w-6"></i> ${t.repairList.tv}`;
+        repairItems[1].innerHTML = `<i class="fas fa-couch text-blue-900 w-6"></i> ${t.repairList.furniture}`;
+        repairItems[2].innerHTML = `<i class="fas fa-phone-alt text-blue-900 w-6"></i> ${t.repairList.phones}`;
+        repairItems[3].innerHTML = `<i class="fas fa-laptop text-blue-900 w-6"></i> ${t.repairList.laptops}`;
+        repairItems[4].innerHTML = `<i class="fas fa-blender text-blue-900 w-6"></i> ${t.repairList.appliances}`;
+      }
+    }
+
+    function updateElementText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function updateElementPlaceholder(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.placeholder = text;
+    }
+
+    function updateAllElementsText(className, text) {
+      document.querySelectorAll(`.${className}`).forEach(el => {
+        el.textContent = text;
+      });
+    }
+
+    // Close language dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('languageDropdown');
+      if (dropdown && !e.target.closest('.relative')) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // ================= AUTHENTICATION SYSTEM =================
+    
+    // User data
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    
+    // Sample orders
+    let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+    // Cart
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    // DOM Elements
+    const authModalOverlay = document.getElementById('authModalOverlay');
+    const authButtons = document.getElementById('authButtons');
+    const userMenu = document.getElementById('userMenu');
+    const userName = document.getElementById('userName');
+    const guestMessage = document.getElementById('guestMessage');
+    const guestMessageText = document.getElementById('guestMessageText');
+    const signupSuccessMessage = document.getElementById('signupSuccessMessage');
+
+    // Profile Modal Elements
+    const profileModal = document.getElementById('profileModal');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileAvatarImg = document.getElementById('profileAvatarImg');
+    const profileAvatarInitials = document.getElementById('profileAvatarInitials');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    const profilePhone = document.getElementById('profilePhone');
+    const profileMemberSince = document.getElementById('profileMemberSince');
+    const profileViewMode = document.getElementById('profileViewMode');
+    const profileEditMode = document.getElementById('profileEditMode');
+    const editName = document.getElementById('editName');
+    const editEmail = document.getElementById('editEmail');
+    const editPhone = document.getElementById('editPhone');
+    const avatarUpload = document.getElementById('avatarUpload');
+
+    // Orders Modal Elements
+    const ordersModal = document.getElementById('ordersModal');
+    const ordersList = document.getElementById('ordersList');
+
+    // Collection Modal Elements
+    const collectionModal = document.getElementById('collectionModal');
+    const collectionModalTitle = document.getElementById('collectionModalTitle');
+    const collectionProductsGrid = document.getElementById('collectionProductsGrid');
+    const collectionProductCount = document.getElementById('collectionProductCount');
+
+    // Explore Modal Elements
+    const exploreModal = document.getElementById('exploreModal');
+
+    // Sample collection products
+    const collectionProducts = {
+      slippers: [
+        { name: "Comfort Slippers", price: 15, image: "slipper.jpeg" },
+        { name: "Memory Foam Slippers", price: 22, image: "slipper.jpeg" },
+        { name: "Indoor Slippers", price: 12, image: "slipper.jpeg" },
+        { name: "Outdoor Slippers", price: 18, image: "slipper.jpeg" },
+        { name: "Winter Slippers", price: 25, image: "slipper.jpeg" },
+        { name: "Kids Slippers", price: 10, image: "slipper.jpeg" }
+      ],
+      sandals: [
+        { name: "Leather Sandals", price: 25, image: "sandar.jpeg" },
+        { name: "Beach Sandals", price: 18, image: "sandar.jpeg" },
+        { name: "Sport Sandals", price: 22, image: "sandar.jpeg" },
+        { name: "Casual Sandals", price: 20, image: "sandar.jpeg" },
+        { name: "Women Sandals", price: 28, image: "sandar.jpeg" },
+        { name: "Men Sandals", price: 30, image: "sandar.jpeg" }
+      ]
+    };
+
+    // Initialize sample orders if empty
+    if (orders.length === 0) {
+      orders = [
+        {
+          id: 'ORD001',
+          userId: 123456,
+          date: '2024-01-15',
+          status: 'Delivered',
+          items: [
+            { name: 'Illovo Sugar 1kg', price: 24, quantity: 2 },
+            { name: 'Cooking Oil (1L)', price: 24, quantity: 1 }
+          ],
+          total: 72,
+          paymentMethod: 'MTN Money'
+        },
+        {
+          id: 'ORD002',
+          userId: 123456,
+          date: '2024-01-20',
+          status: 'Shipped',
+          items: [
+            { name: 'Baby Clothes Set', price: 35, quantity: 1 },
+            { name: 'Sandals', price: 18, quantity: 2 }
+          ],
+          total: 71,
+          paymentMethod: 'Card'
+        }
+      ];
+      localStorage.setItem('orders', JSON.stringify(orders));
+    }
+
+    // Initialize auth state
+    function initAuth() {
+      if (currentUser) {
+        if (authButtons) authButtons.style.display = 'none';
+        if (userMenu) userMenu.classList.add('active');
+        if (userName) userName.textContent = currentUser.name.split(' ')[0];
+      } else {
+        if (authButtons) authButtons.style.display = 'flex';
+        if (userMenu) userMenu.classList.remove('active');
+      }
+      
+      // Update language on load
+      updateLanguage();
+      
+      // Set initial language dropdown text
+      const langNames = { en: 'English', fr: 'Français', rw: 'Kinyarwanda' };
+      const selectedLangEl = document.getElementById('selectedLanguage');
+      if (selectedLangEl) selectedLangEl.textContent = langNames[currentLanguage];
+    }
+
+    // Open auth modal
+    function openAuthModal(tab = 'login') {
+      if (authModalOverlay) {
+        authModalOverlay.classList.add('active');
+        switchAuthTab(tab);
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    // Close auth modal
+    function closeAuthModal() {
+      if (authModalOverlay) {
+        authModalOverlay.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        clearErrors();
+        if (signupSuccessMessage) signupSuccessMessage.classList.remove('active');
+      }
+    }
+
+    // Switch between login and signup
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById('loginTab');
+      const signupTab = document.getElementById('signupTab');
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+
+      if (tab === 'login') {
+        if (loginTab) loginTab.classList.add('active');
+        if (signupTab) signupTab.classList.remove('active');
+        if (loginForm) loginForm.classList.add('active');
+        if (signupForm) signupForm.classList.remove('active');
+        if (signupSuccessMessage) signupSuccessMessage.classList.remove('active');
+      } else {
+        if (signupTab) signupTab.classList.add('active');
+        if (loginTab) loginTab.classList.remove('active');
+        if (signupForm) signupForm.classList.add('active');
+        if (loginForm) loginForm.classList.remove('active');
+      }
+      
+      clearErrors();
+    }
+
+    // Clear errors
+    function clearErrors() {
+      document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+      document.querySelectorAll('input').forEach(el => el.style.borderColor = '#d1d5db');
+    }
+
+    // Show guest message
+    function showGuestMessage(message, type = 'info') {
+      if (guestMessageText) guestMessageText.textContent = message;
+      if (guestMessage) {
+        guestMessage.classList.add('active');
+        
+        if (type === 'success') {
+          guestMessage.style.backgroundColor = '#d1fae5';
+          guestMessage.style.color = '#065f46';
+        } else if (type === 'error') {
+          guestMessage.style.backgroundColor = '#fee2e2';
+          guestMessage.style.color = '#991b1b';
+        } else {
+          guestMessage.style.backgroundColor = '#fbbf24';
+          guestMessage.style.color = '#92400e';
+        }
+      }
+
+      setTimeout(() => {
+        if (guestMessage) guestMessage.classList.remove('active');
+      }, 3000);
+    }
+
+    // Handle Signup
+    function handleSignup() {
+      const name = document.getElementById('signupName')?.value.trim();
+      const email = document.getElementById('signupEmail')?.value.trim();
+      const phone = document.getElementById('signupPhone')?.value.trim();
+      const password = document.getElementById('signupPassword')?.value;
+      const confirmPassword = document.getElementById('signupConfirmPassword')?.value;
+      
+      let isValid = true;
+
+      clearErrors();
+
+      // Validate name
+      if (!name) {
+        const errorEl = document.getElementById('signupNameError');
+        if (errorEl) errorEl.textContent = 'Name is required';
+        const inputEl = document.getElementById('signupName');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      // Validate email
+      if (!email) {
+        const errorEl = document.getElementById('signupEmailError');
+        if (errorEl) errorEl.textContent = 'Email is required';
+        const inputEl = document.getElementById('signupEmail');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        const errorEl = document.getElementById('signupEmailError');
+        if (errorEl) errorEl.textContent = 'Invalid email format';
+        const inputEl = document.getElementById('signupEmail');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      } else if (users.some(u => u.email === email)) {
+        const errorEl = document.getElementById('signupEmailError');
+        if (errorEl) errorEl.textContent = 'Email already exists';
+        const inputEl = document.getElementById('signupEmail');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      // Validate phone
+      if (!phone) {
+        const errorEl = document.getElementById('signupPhoneError');
+        if (errorEl) errorEl.textContent = 'Phone number is required';
+        const inputEl = document.getElementById('signupPhone');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      } else if (!/^(\+250|0)[0-9]{9}$/.test(phone.replace(/\s/g, ''))) {
+        const errorEl = document.getElementById('signupPhoneError');
+        if (errorEl) errorEl.textContent = 'Invalid phone number';
+        const inputEl = document.getElementById('signupPhone');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      // Validate password
+      if (!password) {
+        const errorEl = document.getElementById('signupPasswordError');
+        if (errorEl) errorEl.textContent = 'Password is required';
+        const inputEl = document.getElementById('signupPassword');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      } else if (password.length < 6) {
+        const errorEl = document.getElementById('signupPasswordError');
+        if (errorEl) errorEl.textContent = 'Password must be at least 6 characters';
+        const inputEl = document.getElementById('signupPassword');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      // Validate confirm password
+      if (password !== confirmPassword) {
+        const errorEl = document.getElementById('signupConfirmError');
+        if (errorEl) errorEl.textContent = 'Passwords do not match';
+        const inputEl = document.getElementById('signupConfirmPassword');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      // Show loading
+      const signupBtn = document.getElementById('signupBtnModal');
+      if (signupBtn) {
+        signupBtn.disabled = true;
+        signupBtn.innerHTML = '<span class="loading-spinner mr-2"></span>Creating account...';
+      }
+
+      setTimeout(() => {
+        // Create user
+        const newUser = {
+          id: Date.now(),
+          name: name,
+          email: email,
+          phone: phone,
+          password: btoa(password),
+          joinedDate: new Date().toLocaleDateString(),
+          avatar: null
+        };
+
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+
+        // Clear form fields
+        const nameInput = document.getElementById('signupName');
+        if (nameInput) nameInput.value = '';
+        const emailInput = document.getElementById('signupEmail');
+        if (emailInput) emailInput.value = '';
+        const phoneInput = document.getElementById('signupPhone');
+        if (phoneInput) phoneInput.value = '';
+        const passwordInput = document.getElementById('signupPassword');
+        if (passwordInput) passwordInput.value = '';
+        const confirmInput = document.getElementById('signupConfirmPassword');
+        if (confirmInput) confirmInput.value = '';
+
+        // Show success message and switch to login
+        if (signupSuccessMessage) signupSuccessMessage.classList.add('active');
+        switchAuthTab('login');
+        
+        // Pre-fill login email
+        const loginEmail = document.getElementById('loginEmail');
+        if (loginEmail) loginEmail.value = email;
+
+        // Reset button
+        if (signupBtn) {
+          signupBtn.disabled = false;
+          signupBtn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Sign Up';
+        }
+        
+        showGuestMessage(translations[currentLanguage].accountCreated, 'success');
+      }, 1500);
+    }
+
+    // Handle Login
+    function handleLogin() {
+      const email = document.getElementById('loginEmail')?.value.trim();
+      const password = document.getElementById('loginPassword')?.value;
+      
+      let isValid = true;
+
+      clearErrors();
+
+      if (!email) {
+        const errorEl = document.getElementById('loginEmailError');
+        if (errorEl) errorEl.textContent = 'Email is required';
+        const inputEl = document.getElementById('loginEmail');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      if (!password) {
+        const errorEl = document.getElementById('loginPasswordError');
+        if (errorEl) errorEl.textContent = 'Password is required';
+        const inputEl = document.getElementById('loginPassword');
+        if (inputEl) inputEl.style.borderColor = '#ef4444';
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      const loginBtn = document.getElementById('loginBtnModal');
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<span class="loading-spinner mr-2"></span>Logging in...';
+      }
+
+      setTimeout(() => {
+        const user = users.find(u => u.email === email && atob(u.password) === password);
+
+        if (user) {
+          currentUser = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            joinedDate: user.joinedDate || new Date().toLocaleDateString(),
+            avatar: user.avatar || null
+          };
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+          initAuth();
+          closeAuthModal();
+          showGuestMessage(translations[currentLanguage].loginSuccess, 'success');
+        } else {
+          const emailError = document.getElementById('loginEmailError');
+          if (emailError) emailError.textContent = 'Invalid email or password';
+          const emailInput = document.getElementById('loginEmail');
+          if (emailInput) emailInput.style.borderColor = '#ef4444';
+          const passwordInput = document.getElementById('loginPassword');
+          if (passwordInput) passwordInput.style.borderColor = '#ef4444';
+        }
+
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Login';
+        }
+      }, 1500);
+    }
+
+    // Logout
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      initAuth();
+      closeUserDropdown();
+      closeProfileModal();
+      closeOrdersModal();
+      if (collectionModal) collectionModal.classList.remove('active');
+      if (exploreModal) exploreModal.classList.remove('active');
+      showGuestMessage(translations[currentLanguage].logoutSuccess, 'info');
+    }
+
+    // Toggle user dropdown
+    function toggleUserDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (dropdown) dropdown.classList.toggle('active');
+    }
+
+    // Close user dropdown
+    function closeUserDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (dropdown) dropdown.classList.remove('active');
+    }
+
+    // ================= PROFILE FUNCTIONS =================
+    
+    function openProfileModal() {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' profile', 'info');
+        openAuthModal('login');
+        return;
+      }
+      
+      if (profileName) profileName.textContent = currentUser.name;
+      if (profileEmail) profileEmail.textContent = currentUser.email;
+      if (profilePhone) profilePhone.textContent = currentUser.phone;
+      if (profileMemberSince) profileMemberSince.textContent = currentUser.joinedDate || '2024';
+      
+      if (currentUser.avatar) {
+        if (profileAvatarImg) {
+          profileAvatarImg.src = currentUser.avatar;
+          profileAvatarImg.style.display = 'block';
+        }
+        if (profileAvatarInitials) profileAvatarInitials.style.display = 'none';
+      } else {
+        const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+        if (profileAvatarInitials) {
+          profileAvatarInitials.textContent = initials;
+          profileAvatarInitials.style.display = 'block';
+        }
+        if (profileAvatarImg) profileAvatarImg.style.display = 'none';
+      }
+      
+      if (editName) editName.value = currentUser.name;
+      if (editEmail) editEmail.value = currentUser.email;
+      if (editPhone) editPhone.value = currentUser.phone;
+      
+      if (profileViewMode) profileViewMode.style.display = 'block';
+      if (profileEditMode) profileEditMode.style.display = 'none';
+      
+      if (profileModal) {
+        profileModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    
+    function closeProfileModal() {
+      if (profileModal) {
+        profileModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    }
+    
+    function enableEditMode() {
+      if (profileViewMode) profileViewMode.style.display = 'none';
+      if (profileEditMode) profileEditMode.style.display = 'block';
+    }
+    
+    function disableEditMode() {
+      if (profileViewMode) profileViewMode.style.display = 'block';
+      if (profileEditMode) profileEditMode.style.display = 'none';
+    }
+    
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      if (file.size > 2 * 1024 * 1024) {
+        showGuestMessage('Image must be less than 2MB', 'error');
+        return;
+      }
+      
+      if (!file.type.startsWith('image/')) {
+        showGuestMessage('Please select an image file', 'error');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const avatarData = e.target.result;
+        
+        currentUser.avatar = avatarData;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        
+        const userIndex = users.findIndex(u => u.id === currentUser.id);
+        if (userIndex !== -1) {
+          users[userIndex].avatar = avatarData;
+          localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        if (profileAvatarImg) {
+          profileAvatarImg.src = avatarData;
+          profileAvatarImg.style.display = 'block';
+        }
+        if (profileAvatarInitials) profileAvatarInitials.style.display = 'none';
+        
+        showGuestMessage('Profile picture updated!', 'success');
+      };
+      
+      reader.readAsDataURL(file);
+    }
+    
+    function saveProfileChanges() {
+      const newName = editName?.value.trim();
+      const newPhone = editPhone?.value.trim();
+      
+      if (!newName) {
+        showGuestMessage('Name cannot be empty', 'error');
+        return;
+      }
+      
+      if (!newPhone || !/^(\+250|0)[0-9]{9}$/.test(newPhone.replace(/\s/g, ''))) {
+        showGuestMessage('Please enter a valid phone number', 'error');
+        return;
+      }
+      
+      currentUser.name = newName;
+      currentUser.phone = newPhone;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      
+      const userIndex = users.findIndex(u => u.id === currentUser.id);
+      if (userIndex !== -1) {
+        users[userIndex].name = newName;
+        users[userIndex].phone = newPhone;
+        localStorage.setItem('users', JSON.stringify(users));
+      }
+      
+      if (profileName) profileName.textContent = newName;
+      if (profilePhone) profilePhone.textContent = newPhone;
+      if (userName) userName.textContent = newName.split(' ')[0];
+      
+      if (!currentUser.avatar && profileAvatarInitials) {
+        const initials = newName.split(' ').map(n => n[0]).join('').toUpperCase();
+        profileAvatarInitials.textContent = initials;
+      }
+      
+      disableEditMode();
+      showGuestMessage('Profile updated successfully!', 'success');
+    }
+    
+    // ================= ORDERS FUNCTIONS =================
+    
+    function openOrdersModal() {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' orders', 'info');
+        openAuthModal('login');
+        return;
+      }
+      
+      const userOrders = orders.filter(order => order.userId === currentUser.id);
+      const t = translations[currentLanguage];
+      
+      if (userOrders.length === 0) {
+        if (ordersList) {
+          ordersList.innerHTML = `
+            <div class="no-orders">
+              <i class="fas fa-box-open fa-4x mb-4 text-gray-400"></i>
+              <p class="text-lg font-semibold">${t.noOrders}</p>
+              <p class="text-sm text-gray-500 mt-2">${t.startShopping}</p>
+              <button onclick="closeOrdersModal(); window.location.href='shop.html'" 
+                      class="mt-4 bg-blue-900 text-white px-6 py-2 rounded-lg hover:bg-orange-500 transition">
+                <i class="fas fa-shopping-bag mr-2"></i>${t.shopNow}
+              </button>
+            </div>
+          `;
+        }
+      } else {
+        let ordersHtml = '';
+        
+        userOrders.forEach(order => {
+          let statusClass = '';
+          let statusText = '';
+          
+          if (order.status === 'Delivered') {
+            statusClass = 'status-delivered';
+            statusText = t.delivered;
+          } else if (order.status === 'Shipped') {
+            statusClass = 'status-shipped';
+            statusText = t.shipped;
+          } else {
+            statusClass = 'status-pending';
+            statusText = t.pending;
+          }
+          
+          let itemsHtml = '';
+          order.items.forEach(item => {
+            itemsHtml += `
+              <div class="order-item">
+                <span>${item.name} x${item.quantity}</span>
+                <span>$${item.price * item.quantity}</span>
+              </div>
+            `;
+          });
+          
+          ordersHtml += `
+            <div class="order-card">
+              <div class="order-header">
+                <span class="order-id">${t.order} #${order.id}</span>
+                <span class="order-status ${statusClass}">${statusText}</span>
+              </div>
+              <div class="text-sm text-gray-600">${t.date}: ${order.date}</div>
+              <div class="order-items">${itemsHtml}</div>
+              <div class="order-total">${t.total}: $${order.total}</div>
+              <div class="text-xs text-gray-500 mt-2">${t.payment}: ${order.paymentMethod}</div>
+            </div>
+          `;
+        });
+        
+        if (ordersList) ordersList.innerHTML = ordersHtml;
+      }
+      
+      if (ordersModal) {
+        ordersModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    
+    function closeOrdersModal() {
+      if (ordersModal) {
+        ordersModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    // ================= COLLECTION FUNCTIONS =================
+    
+    function handleCollectionClick(type) {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' collections', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      const products = collectionProducts[type] || [];
+      
+      // Update modal title
+      const t = translations[currentLanguage];
+      if (collectionModalTitle) {
+        collectionModalTitle.innerHTML = `<i class="fas fa-tags mr-2"></i>${type.charAt(0).toUpperCase() + type.slice(1)} ${t.collection}`;
+      }
+      
+      // Generate products grid
+      let productsHtml = '';
+      products.forEach(product => {
+        productsHtml += `
+          <div class="collection-product">
+            <img src="${product.image}" alt="${product.name}">
+            <h3>${product.name}</h3>
+            <div class="price">$${product.price}</div>
+            <button class="collection-add-btn" onclick="addToCart('${product.name}', ${product.price}); event.stopPropagation();">
+              <i class="fas fa-cart-plus mr-2"></i>${t.shopNow}
+            </button>
+          </div>
+        `;
+      });
+      
+      if (collectionProductsGrid) collectionProductsGrid.innerHTML = productsHtml;
+      if (collectionProductCount) collectionProductCount.textContent = `${products.length} products`;
+      
+      // Show modal
+      if (collectionModal) {
+        collectionModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    
+    function closeCollectionModal() {
+      if (collectionModal) {
+        collectionModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    // ================= EXPLORE MODAL FUNCTIONS =================
+    
+    function openExploreModal() {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' repair services', 'info');
+        openAuthModal('login');
+        return;
+      }
+      
+      if (exploreModal) {
+        exploreModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    
+    function closeExploreModal() {
+      if (exploreModal) {
+        exploreModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    // ================= NAVIGATION PROTECTION =================
+    function handleNavigation(page) {
+      // Home page is always accessible
+      if (page === 'index') {
+        window.location.href = 'index.html';
+        return;
+      }
+      
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' ' + page, 'info');
+        openAuthModal('login');
+        return false;
+      }
+      
+      window.location.href = `${page}.html`;
+    }
+
+    // ================= CART FUNCTIONS =================
+    
+    function addToCart(name, price) {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' add items to cart', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      cart.push({ name, price, payment: 'pending' });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      showGuestMessage(`${name} added to cart!`, 'success');
+    }
+
+    function updateCartUI() {
+      // This would update cart count if you have a cart icon
+    }
+
+    // ================= OTHER FUNCTIONS =================
+    
+    function handleCategoryClick(category) {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' this category', 'info');
+        openAuthModal('login');
+        return;
+      }
+      window.location.href = `shop.html?category=${category}`;
+    }
+
+    function handleNewsletterSignup() {
+      const email = document.getElementById('newsletterEmail')?.value.trim();
+      const t = translations[currentLanguage];
+      
+      if (!email) {
+        showGuestMessage('Please enter your email', 'error');
+        return;
+      }
+      
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showGuestMessage('Please enter a valid email', 'error');
+        return;
+      }
+      
+      if (!currentUser) {
+        localStorage.setItem('pendingNewsletterEmail', email);
+        showGuestMessage(t.pleaseLogin + ' complete newsletter signup', 'info');
+        openAuthModal('login');
+        return;
+      }
+      
+      let newsletterEmails = JSON.parse(localStorage.getItem('newsletterEmails')) || [];
+      if (!newsletterEmails.includes(email)) {
+        newsletterEmails.push(email);
+        localStorage.setItem('newsletterEmails', JSON.stringify(newsletterEmails));
+        showGuestMessage('Successfully subscribed to newsletter!', 'success');
+        const input = document.getElementById('newsletterEmail');
+        if (input) input.value = '';
+      } else {
+        showGuestMessage('Email already subscribed', 'info');
+      }
+    }
+
+    function shopnow() {
+      if (!currentUser) {
+        showGuestMessage(translations[currentLanguage].pleaseLogin + ' shop', 'info');
+        openAuthModal('login');
+        return;
+      }
+      window.location.href = 'shop.html';
+    }
+
+    function handleSearch() {
+      const searchTerm = document.getElementById('searchInput')?.value.trim();
+      if (searchTerm) {
+        if (!currentUser) {
+          showGuestMessage(translations[currentLanguage].pleaseLogin + ' search products', 'info');
+          openAuthModal('login');
+          return;
+        }
+        window.location.href = `shop.html?search=${encodeURIComponent(searchTerm)}`;
+      }
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+      if (event.target === authModalOverlay) {
+        closeAuthModal();
+      }
+    };
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initAuth();
+      
+      // Check for pending newsletter
+      const pendingEmail = localStorage.getItem('pendingNewsletterEmail');
+      if (currentUser && pendingEmail) {
+        let newsletterEmails = JSON.parse(localStorage.getItem('newsletterEmails')) || [];
+        if (!newsletterEmails.includes(pendingEmail)) {
+          newsletterEmails.push(pendingEmail);
+          localStorage.setItem('newsletterEmails', JSON.stringify(newsletterEmails));
+          showGuestMessage('Newsletter subscription completed!', 'success');
+        }
+        localStorage.removeItem('pendingNewsletterEmail');
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+  <script>
+    // Initialize Swiper
+    new Swiper(".mySwiper", {
+      loop: true,
+      autoplay: { delay: 3000 },
+      pagination: { el: ".swiper-pagination", clickable: true }
+    });
+  </script>
+</body>
+</html>

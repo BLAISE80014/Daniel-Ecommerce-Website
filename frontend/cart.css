@@ -1,0 +1,29 @@
+#banner{
+    display: flex; 
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    height: 14rem;
+    margin-top: 2rem;
+    background-image: url("other2clothes.jpeg");
+}
+#banner h4{
+    color: white;
+    font-size: 1rem;
+    font-size: bold;
+}
+
+#banner h2{
+    font-size: 3rem;
+    padding: 10px 0;
+}
+span{
+    color: #ef3636;
+}
+button{
+    font-size: 14px;
+    font-weight: 600;
+    background-color: white;
+}

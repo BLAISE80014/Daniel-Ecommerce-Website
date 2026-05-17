@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+.hero-slide {
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.hero-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6); /* Black overlay */
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+}
+
+.carousel-indicators [data-bs-target] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.project-box{
+position:relative;
+overflow:hidden;
+border-radius:15px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+transition:.4s;
+}
+
+.project-box img{
+width:100%;
+height:260px;
+object-fit:cover;
+}
+
+.project-box.up{
+transform:translateY(-25px);
+}
+
+.project-box.down{
+transform:translateY(25px);
+}
+
+/* Overlay */
+.project-overlay{
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.7);
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+color:white;
+opacity:0;
+transition:.4s;
+}
+
+.project-box:hover .project-overlay{
+opacity:1;
+}
+
+.project-overlay i{
+font-size:28px;
+margin-top:10px;
+}
+
+.project-box:hover{
+transform:scale(1.03);
+}
+
+</style>
+</head>
+<body>
+    <!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- NAVBAR START -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
+  <div class="container">
+
+    <!-- Left Side Logo -->
+    <a class="navbar-brand fw-bold text-primary fs-4" href="#">
+      DanielTrader
+    </a>
+
+    <!-- Toggle Button (Tablet & Mobile) -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+      data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+      aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Middle & Right Content -->
+    <div class="collapse navbar-collapse" id="mainNavbar">
+
+      <!-- Middle Nav Links -->
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-medium">
+
+        <li class="nav-item">
+          <a class="nav-link active" href="#">Home</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#">About Us</a>
+        </li>
+
+        <!-- Dropdown Services -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesDropdown"
+            role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Services
+          </a>
+          <ul class="dropdown-menu shadow border-0">
+            <li><a class="dropdown-item" href="#">Service 1</a></li>
+            <li><a class="dropdown-item" href="#">Service 2</a></li>
+            <li><a class="dropdown-item" href="#">Service 3</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#">Our Project</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#">Contact Us</a>
+        </li>
+
+      </ul>
+
+      <!-- Right Side Button -->
+      <div class="d-lg-flex">
+        <a href="#" class="btn btn-primary px-4 rounded-pill">
+          Get Started
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</nav>
+<!-- NAVBAR END -->
+<!-- HERO SLIDER START -->
+<section>
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+
+    <!-- Indicators -->
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    </div>
+
+    <div class="carousel-inner">
+
+      <!-- Slide 1 -->
+      <div class="carousel-item active">
+        <div class="hero-slide d-flex align-items-center justify-content-center text-center text-white"
+             style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee');">
+          <div class="hero-content">
+            <h1 class="display-4 fw-bold">Welcome To DanielTrader</h1>
+            <p class="lead mt-3">
+              We provide high quality services for your business growth.<br>
+              Trusted by hundreds of satisfied clients worldwide.
+            </p>
+            <a href="#" class="btn btn-primary btn-lg mt-3 px-4">Read More</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="carousel-item">
+        <div class="hero-slide d-flex align-items-center justify-content-center text-center text-white"
+             style="background-image: url('https://images.unsplash.com/photo-1492724441997-5dc865305da7');">
+          <div class="hero-content">
+            <h1 class="display-4 fw-bold">Creative Digital Solutions</h1>
+            <p class="lead mt-3">
+              Innovative ideas that transform your online presence.<br>
+              We build powerful and modern web experiences.
+            </p>
+            <a href="#" class="btn btn-primary btn-lg mt-3 px-4">Read More</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="carousel-item">
+        <div class="hero-slide d-flex align-items-center justify-content-center text-center text-white"
+             style="background-image: url('https://images.unsplash.com/photo-1485217988980-11786ced9454');">
+          <div class="hero-content">
+            <h1 class="display-4 fw-bold">Grow Your Business Today</h1>
+            <p class="lead mt-3">
+              Professional team ready to deliver excellence.<br>
+              Let’s work together to achieve your goals.
+            </p>
+            <a href="#" class="btn btn-primary btn-lg mt-3 px-4">Read More</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Left Arrow -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <!-- Right Arrow -->
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+
+  </div>
+</section>
+
+<!-- ================= ABOUT SECTION START ================= -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center">
+
+      <!-- LEFT SIDE CONTENT -->
+      <div class="col-lg-6 mb-4 mb-lg-0">
+
+        <!-- Small Heading -->
+        <h6 class="text-primary fw-bold text-uppercase mb-3">About Us</h6>
+
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-tabs mb-4" id="aboutTab" role="tablist">
+
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+              id="company-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#company"
+              type="button">
+              Our Company
+            </button>
+          </li>
+
+          <li class="nav-item" role="presentation">
+            <button class="nav-link"
+              id="mission-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#mission"
+              type="button">
+              Our Mission
+            </button>
+          </li>
+
+          <li class="nav-item" role="presentation">
+            <button class="nav-link"
+              id="vision-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#vision"
+              type="button">
+              Our Vision
+            </button>
+          </li>
+
+        </ul>
+
+        <!-- Tabs Content -->
+        <div class="tab-content" id="aboutTabContent">
+
+          <!-- Company -->
+          <div class="tab-pane fade show active" id="company">
+            <h3 class="fw-bold mb-3">We Are A Trusted Company</h3>
+            <p class="text-muted">
+              DanielTrader is committed to delivering high-quality products and services.
+              We focus on customer satisfaction and long-term partnerships.
+            </p>
+            <a href="#" class="btn btn-primary mt-2 px-4">Learn More</a>
+          </div>
+
+          <!-- Mission -->
+          <div class="tab-pane fade" id="mission">
+            <h3 class="fw-bold mb-3">Our Mission Is Excellence</h3>
+            <p class="text-muted">
+              Our mission is to empower businesses and individuals through innovative
+              solutions that drive growth and success in the digital era.
+            </p>
+            <a href="#" class="btn btn-primary mt-2 px-4">Learn More</a>
+          </div>
+
+          <!-- Vision -->
+          <div class="tab-pane fade" id="vision">
+            <h3 class="fw-bold mb-3">Our Vision For The Future</h3>
+            <p class="text-muted">
+              We envision becoming a global leader in providing reliable,
+              affordable, and innovative solutions for modern businesses.
+            </p>
+            <a href="#" class="btn btn-primary mt-2 px-4">Learn More</a>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT SIDE IMAGE -->
+      <div class="col-lg-6 text-center">
+        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d"
+             alt="About Image"
+             class="img-fluid rounded shadow">
+      </div>
+
+    </div>
+  </div>
+</section>
+<!-- ================= SERVICES SECTION START ================= -->
+<section class="py-5 bg-light">
+
+<div class="container">
+
+<!-- Section Heading -->
+<div class="text-center mb-5">
+<h2 class="fw-bold">Our Services</h2>
+
+<p class="text-muted mx-auto" style="max-width:700px;">
+We provide professional digital solutions, quality products, and customer focused services to help businesses grow, succeed, and stay competitive in modern online markets worldwide.
+</p>
+</div>
+
+<!-- Services Grid -->
+<div class="row g-4">
+
+<!-- Service 1 -->
+<div class="col-lg-4 col-md-6">
+<div class="card border-0 shadow-sm h-100 text-center p-4">
+
+<div class="mb-3">
+<i class="fas fa-laptop-code fa-3x text-primary"></i>
+</div>
+
+<h5 class="fw-bold">Service 1</h5>
+
+<p class="text-muted">
+We provide modern web development services using latest technologies for high performance websites.
+</p>
+
+<a href="#" class="btn btn-primary mt-2">Read More</a>
+
+</div>
+</div>
+
+<!-- Service 2 -->
+<div class="col-lg-4 col-md-6">
+<div class="card border-0 shadow-sm h-100 text-center p-4">
+
+<div class="mb-3">
+<i class="fas fa-shopping-cart fa-3x text-success"></i>
+</div>
+
+<h5 class="fw-bold">Service 2</h5>
+
+<p class="text-muted">
+Our e-commerce solutions help businesses sell products online with secure and reliable payment systems.
+</p>
+
+<a href="#" class="btn btn-primary mt-2">Read More</a>
+
+</div>
+</div>
+
+<!-- Service 3 -->
+<div class="col-lg-4 col-md-6">
+<div class="card border-0 shadow-sm h-100 text-center p-4">
+
+<div class="mb-3">
+<i class="fas fa-mobile-alt fa-3x text-warning"></i>
+</div>
+
+<h5 class="fw-bold">Service 3</h5>
+
+<p class="text-muted">
+We create responsive mobile friendly websites that work perfectly on all devices and screen sizes.
+</p>
+
+<a href="#" class="btn btn-primary mt-2">Read More</a>
+
+</div>
+</div>
+
+<!-- Service 4 -->
+<div class="col-lg-4 col-md-6">
+<div class="card border-0 shadow-sm h-100 text-center p-4">
+
+<div class="mb-3">
+<i class="fas fa-cloud fa-3x text-info"></i>
+</div>
+
+<h5 class="fw-bold">Service 4</h5>
+
+<p class="text-muted">
+Cloud based solutions that help businesses store and manage data securely and efficiently online.
+</p>
+
+<a href="#" class="btn btn-primary mt-2">Read More</a>
+
+</div>
+</div>
+
+<!-- Service 5 -->
+<div class="col-lg-4 col-md-6">
+<div class="card border-0 shadow-sm h-100 text-center p-4">
+
+<div class="mb-3">
+<i class="fas fa-chart-line fa-3x text-danger"></i>
+</div>
+
+<h5 class="fw-bold">Service 5</h5>
+
+<p class="text-muted">
+We provide business growth strategies and digital marketing solutions to increase brand visibility.
+</p>
+
+<a href="#" class="btn btn-primary mt-2">Read More</a>
+
+</div>
+</div>
+
+<!-- Service 6 -->
+<div class="col-lg-4 col-md-6">
+<div class="card border-0 shadow-sm h-100 text-center p-4">
+
+<div class="mb-3">
+<i class="fas fa-headset fa-3x text-primary"></i>
+</div>
+
+<h5 class="fw-bold">Service 6</h5>
+
+<p class="text-muted">
+We provide 24/7 customer support to help solve client problems quickly and efficiently.
+</p>
+
+<a href="#" class="btn btn-primary mt-2">Read More</a>
+
+</div>
+</div>
+
+</div>
+</div>
+
+</section>
+<!-- ================= SERVICES SECTION END ================= -->
+ <!-- ================= PROJECT SECTION START ================= -->
+<section class="py-5">
+
+<div class="container">
+
+<!-- Heading -->
+<div class="text-center mb-5">
+<h2 class="fw-bold">Our Projects</h2>
+<p class="text-muted mx-auto" style="max-width:700px;">
+Explore our professional projects including mobile applications, branding designs, product development and creative digital solutions delivered to our global clients.
+</p>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-pills justify-content-center mb-5" id="projectTabs">
+<li class="nav-item">
+<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#all">All</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#app">App</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#product">Product</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#branding">Branding</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#books">Books</button>
+</li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content">
+
+<!-- ALL TAB -->
+<div class="tab-pane fade show active" id="all">
+
+<div class="row g-4">
+
+<!-- Project 1 -->
+<div class="col-lg-4 col-md-6">
+<div class="project-box up">
+<img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e" class="img-fluid">
+
+<div class="project-overlay">
+<h5>App Project</h5>
+<i class="fas fa-link"></i>
+</div>
+</div>
+</div>
+
+<!-- Project 2 -->
+<div class="col-lg-4 col-md-6">
+<div class="project-box">
+<img src="https://images.unsplash.com/photo-1551650975-87deedd944c3" class="img-fluid">
+
+<div class="project-overlay">
+<h5>Product Design</h5>
+<i class="fas fa-link"></i>
+</div>
+</div>
+</div>
+
+<!-- Project 3 -->
+<div class="col-lg-4 col-md-6">
+<div class="project-box up">
+<img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c" class="img-fluid">
+
+<div class="project-overlay">
+<h5>Branding</h5>
+<i class="fas fa-link"></i>
+</div>
+</div>
+</div>
+
+<!-- Row 2 -->
+
+<div class="col-lg-4 col-md-6">
+<div class="project-box down">
+<img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085" class="img-fluid">
+
+<div class="project-overlay">
+<h5>Books Design</h5>
+<i class="fas fa-link"></i>
+</div>
+</div>
+</div>
+
+<div class="col-lg-4 col-md-6">
+<div class="project-box">
+<img src="https://images.unsplash.com/photo-1542744095-291d1f67b221" class="img-fluid">
+
+<div class="project-overlay">
+<h5>App UI</h5>
+<i class="fas fa-link"></i>
+</div>
+</div>
+</div>
+
+<div class="col-lg-4 col-md-6">
+<div class="project-box down">
+<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab" class="img-fluid">
+
+<div class="project-overlay">
+<h5>Creative Work</h5>
+<i class="fas fa-link"></i>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+</section>
+<!-- ================= PROJECT SECTION END ================= -->
+ 
+<!-- ================= CONTACT SECTION START ================= -->
+<section class="py-5 bg-light">
+
+<div class="container">
+
+<!-- Heading -->
+<div class="text-center mb-5">
+<h2 class="fw-bold">Contact Us</h2>
+<p class="text-muted mx-auto" style="max-width:700px;">
+Have questions? Send us a message and our team will respond quickly to help you with your inquiries, business requests, or support needs.
+</p>
+</div>
+
+<div class="row g-4 align-items-center">
+
+<!-- ================= FORM SIDE ================= -->
+<div class="col-lg-6">
+
+<div class="card border-0 shadow p-4 rounded-4">
+
+<h4 class="mb-4 fw-bold">Send Message</h4>
+
+<form>
+
+<div class="mb-3">
+<label class="form-label">Full Name</label>
+<input type="text" class="form-control p-2" placeholder="Enter your name">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Email Address</label>
+<input type="email" class="form-control p-2" placeholder="Enter your email">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Subject</label>
+<input type="text" class="form-control p-2" placeholder="Subject">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Message</label>
+<textarea class="form-control p-2" rows="5" placeholder="Write your message"></textarea>
+</div>
+
+<button class="btn btn-primary w-100 py-2">
+Send Message
+</button>
+
+</form>
+
+</div>
+</div>
+
+<!-- ================= MAP + INFO SIDE ================= -->
+<div class="col-lg-6">
+
+<div class="card border-0 shadow rounded-4 overflow-hidden">
+
+<!-- Google Map -->
+<iframe
+src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31833.51326431759!2d30.4362!3d-1.9484!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19d3b2c1b1b1b1b1%3A0x123456789abcdef!2sRwanda"
+width="100%"
+height="300"
+style="border:0;"
+allowfullscreen=""
+loading="lazy">
+</iframe>
+
+<div class="p-4">
+
+<h5 class="fw-bold mb-3">📍 Our Contact Information</h5>
+
+<p class="mb-2">🏢 Nyagahanga, Gatsibo, Rwanda</p>
+<p class="mb-2">📞 +250 788 393 434</p>
+<p class="mb-2">✉️ danieltrader@gmail.com</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+
+</section>
+<!-- ================= CONTACT SECTION END ================= -->
+ <!-- ================= FOOTER START ================= -->
+<footer class="bg-dark text-light pt-5">
+
+<div class="container">
+
+<div class="row g-4">
+
+<!-- Company Info -->
+<div class="col-lg-3 col-md-6">
+<h4 class="fw-bold mb-3">DanielTrader</h4>
+
+<p class="text-muted">
+DanielTrader is a professional digital and e-commerce platform delivering quality products and modern business solutions worldwide.
+</p>
+
+</div>
+
+<!-- Quick Links -->
+<div class="col-lg-3 col-md-6">
+<h5 class="fw-bold mb-3">Quick Links</h5>
+
+<ul class="list-unstyled">
+<li class="mb-2"><a href="#" class="text-light text-decoration-none">Home</a></li>
+<li class="mb-2"><a href="#" class="text-light text-decoration-none">About Us</a></li>
+<li class="mb-2"><a href="#" class="text-light text-decoration-none">Services</a></li>
+<li class="mb-2"><a href="#" class="text-light text-decoration-none">Projects</a></li>
+<li class="mb-2"><a href="#" class="text-light text-decoration-none">Contact</a></li>
+</ul>
+
+</div>
+
+<!-- Services -->
+<div class="col-lg-3 col-md-6">
+<h5 class="fw-bold mb-3">Our Services</h5>
+
+<ul class="list-unstyled">
+<li class="mb-2">Web Development</li>
+<li class="mb-2">E-Commerce Solutions</li>
+<li class="mb-2">Mobile App Design</li>
+<li class="mb-2">Branding</li>
+<li class="mb-2">Business Support</li>
+</ul>
+
+</div>
+
+<!-- Contact -->
+<div class="col-lg-3 col-md-6">
+<h5 class="fw-bold mb-3">Contact Us</h5>
+
+<p class="mb-2">📍 Nyagahanga, Gatsibo, Rwanda</p>
+<p class="mb-2">📞 +250 788 393 434</p>
+<p class="mb-2">✉️ danieltrader@gmail.com</p>
+
+<div class="d-flex gap-3 mt-3 fs-5">
+<a href="#" class="text-light"><i class="fab fa-facebook"></i></a>
+<a href="#" class="text-light"><i class="fab fa-twitter"></i></a>
+<a href="#" class="text-light"><i class="fab fa-instagram"></i></a>
+<a href="#" class="text-light"><i class="fab fa-youtube"></i></a>
+</div>
+
+</div>
+
+</div>
+
+<hr class="mt-4">
+
+<!-- Copyright -->
+<div class="text-center py-3">
+<p class="mb-0">
+© 2026 DanielTrader | All Rights Reserved
+</p>
+</div>
+
+</div>
+
+</footer>
+<!-- ================= FOOTER END ================= -->
+
+
+<!-- ================= ABOUT SECTION END ================= -->
+<!-- HERO SLIDER END -->
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

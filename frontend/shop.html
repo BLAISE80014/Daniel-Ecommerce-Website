@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DanielTrader Shop - MTN Payment</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+/* Custom styles */
+.cart-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    display: none;
+}
+
+.cart-modal-overlay.active {
+    display: block;
+}
+
+.cart-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    z-index: 101;
+    width: 90%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow-y: auto;
+    display: none;
+}
+
+.cart-modal.active {
+    display: block;
+}
+
+.size-btn {
+    border: 2px solid #e5e7eb;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.size-btn.selected {
+    background-color: #1e3a8a;
+    color: white;
+    border-color: #1e3a8a;
+}
+
+.payment-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.payment-card.selected {
+    border-color: #1e3a8a;
+    background-color: #eff6ff;
+}
+
+.payment-card.mtn-default {
+    border-color: #fbbf24;
+    background-color: #fef3c7;
+}
+
+.default-badge {
+    position: absolute;
+    top: -8px;
+    right: 10px;
+    background-color: #fbbf24;
+    color: #92400e;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-weight: bold;
+}
+
+.mtn-section {
+    background-color: #f3f4f6;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+}
+
+.mtn-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.mtn-status.success {
+    background-color: #d1fae5;
+    color: #065f46;
+    border-left: 4px solid #10b981;
+}
+
+.mtn-status.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #ef4444;
+}
+
+.mtn-status.processing {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border-left: 4px solid #3b82f6;
+}
+
+.mtn-status.info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border-left: 4px solid #0ea5e9;
+}
+
+.mtn-form {
+    background-color: white;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.mtn-input-group {
+    margin-bottom: 1rem;
+}
+
+.mtn-input-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.25rem;
+}
+
+.mtn-input-group input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+}
+
+.mtn-input-group input:focus {
+    outline: none;
+    border-color: #1e3a8a;
+    ring: 2px solid #1e3a8a;
+}
+
+.mtn-btn {
+    background-color: #fbbf24;
+    color: #92400e;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.mtn-btn:hover:not(:disabled) {
+    background-color: #f59e0b;
+    transform: translateY(-1px);
+}
+
+.mtn-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mtn-btn.processing {
+    background-color: #9ca3af;
+    color: white;
+}
+
+.card-section {
+    background-color: #f3f4f6;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    display: none;
+}
+
+.card-section.active {
+    display: block;
+}
+
+.related-product {
+    cursor: pointer;
+    transition: transform 0.3s;
+    border: 1px solid #e5e7eb;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.related-product:hover {
+    transform: scale(1.05);
+    border-color: #1e3a8a;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.close-modal {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.close-modal:hover {
+    color: #1e3a8a;
+}
+
+.category-badge {
+    background-color: #e5e7eb;
+    color: #4b5563;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    display: inline-block;
+    margin-top: 0.5rem;
+}
+
+.switch-payment-btn {
+    color: #1e3a8a;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    display: inline-block;
+}
+
+.switch-payment-btn:hover {
+    color: #fbbf24;
+}
+
+.transaction-id {
+    font-family: monospace;
+    background-color: #e5e7eb;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.8rem;
+}
+
+/* Logo hover effect */
+.logo-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.logo-link:hover {
+    transform: scale(1.02);
+}
+
+.logo-link:hover h1 {
+    color: #fbbf24;
+}
+
+/* Navigation hover effects */
+.nav-link {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #1e3a8a;
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+.nav-link.font-bold::after {
+    width: 100%;
+    background-color: #fbbf24;
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .nav-container {
+        margin-left: 0 !important;
+        justify-content: center;
+    }
+    
+    .search-cart-container {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Filter Buttons */
+.filter-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: 2px solid #e5e7eb;
+    background-color: white;
+    color: #4b5563;
+}
+
+.filter-btn:hover {
+    border-color: #1e3a8a;
+    color: #1e3a8a;
+}
+
+.filter-btn.active {
+    background-color: #1e3a8a;
+    color: white;
+    border-color: #1e3a8a;
+}
+
+/* Checkout Modal */
+#checkoutModal {
+    display: none;
+}
+#checkoutModal.flex {
+    display: flex;
+}
+#checkoutModal .bg-white {
+    animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+</style>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- ================= HEADER ================= -->
+<div class="sticky top-0 z-50 bg-white shadow px-6 py-3">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 header-container">
+        
+        <!-- Logo with link to home -->
+        <a href="index.html" class="logo-link">
+            <img src="shopease.png" alt="DanielTrader Logo" class="h-12">
+            <h1 class="text-blue-900 text-2xl md:text-3xl font-bold">
+                DanielTrader
+            </h1>
+        </a>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap justify-center md:justify-start gap-6 text-blue-900 font-medium nav-container" style="margin-left: 2rem;">
+            <a href="index.html" class="nav-link px-1 py-1">Home</a>
+            <a href="shop.html" class="nav-link px-1 py-1 font-bold">Shop</a>
+            <a href="about.html" class="nav-link px-1 py-1">About</a>
+            <a href="contact.html" class="nav-link px-1 py-1">Contact</a>
+        </div>
+
+        <!-- Search + Cart -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-end search-cart-container">
+            <!-- Search -->
+            <div class="flex items-center border border-blue-200 rounded overflow-hidden w-full sm:w-auto">
+                <input id="searchInput" type="text" placeholder="Search product" class="px-3 py-2 w-full focus:outline-none"/>
+                <button onclick="handleSearch()" class="bg-blue-900 text-white px-4 py-2 hover:bg-blue-700 transition">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <!-- Cart -->
+            <div class="relative cursor-pointer" onclick="toggleCart()">
+                <i class="fa-solid fa-cart-shopping text-2xl text-blue-900 hover:text-orange-500 transition"></i>
+                <span id="cart-count" class="absolute -top-2 -right-3 bg-red-600 text-white text-xs px-2 py-1 rounded-full">0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= FILTER BUTTONS ================= -->
+<div class="max-w-7xl mx-auto px-6 mt-6">
+    <div class="flex flex-wrap gap-2 justify-center">
+        <button class="filter-btn active" onclick="filterProducts('all', event)">All Products</button>
+        <button class="filter-btn" onclick="filterProducts('sugar', event)">Sugar</button>
+        <button class="filter-btn" onclick="filterProducts('rice', event)">Rice</button>
+        <button class="filter-btn" onclick="filterProducts('oil', event)">Oil</button>
+        <button class="filter-btn" onclick="filterProducts('lotion', event)">Body Lotion</button>
+        <button class="filter-btn" onclick="filterProducts('fashion', event)">Fashion</button>
+        <button class="filter-btn" onclick="filterProducts('footwear', event)">Footwear</button>
+        <button class="filter-btn" onclick="filterProducts('stationery', event)">Stationery</button>
+        <button class="filter-btn" onclick="filterProducts('soap', event)">Soap</button>
+        <button class="filter-btn" onclick="filterProducts('baby', event)">Baby Products</button>
+        <button class="filter-btn" onclick="filterProducts('water', event)">Water</button>
+        <button class="filter-btn" onclick="filterProducts('hardware', event)">Hardware</button>
+        <button class="filter-btn" onclick="filterProducts('electronics', event)">Electronics</button>
+    </div>
+</div>
+
+<!-- ================= CART MODAL ================= -->
+<div id="cartModalOverlay" class="cart-modal-overlay" onclick="closeModal()"></div>
+
+<div id="cartModal" class="cart-modal">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <div id="modalContent" class="space-y-6"></div>
+</div>
+
+<!-- ================= CHECKOUT MODAL ================= -->
+<div id="checkoutModal" class="fixed inset-0 bg-black/50 z-[2000] hidden items-center justify-center p-4" onclick="closeCheckoutModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 relative" onclick="event.stopPropagation()">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-center border-b pb-4 mb-6">
+            <h2 class="text-2xl font-bold text-blue-900 flex items-center gap-2">
+                <i class="fas fa-map-marker-alt text-orange-500"></i>
+                Delivery Information
+            </h2>
+            <button onclick="closeCheckoutModal()" class="text-3xl text-gray-400 hover:text-red-500 transition">&times;</button>
+        </div>
+
+        <!-- Order Summary -->
+        <div id="checkoutOrderSummary" class="bg-blue-50 p-4 rounded-lg mb-6">
+            <!-- Will be filled by JavaScript -->
+        </div>
+
+        <!-- Delivery Form -->
+        <form id="checkoutForm" onsubmit="submitCheckout(event)">
+            <!-- Province -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Intara *</label>
+                <select id="province" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900">
+                    <option value="">Hitamo Intara</option>
+                    <option value="kigali">Kigali</option>
+                    <option value="south">Amajyepfo</option>
+                    <option value="west">Iburengerazuba</option>
+                    <option value="north">Amajyaruguru</option>
+                    <option value="east">Iburasirazuba</option>
+                </select>
+            </div>
+
+            <!-- District -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Akarere *</label>
+                <input type="text" id="district" required placeholder="Nyarugenge, Gasabo, etc" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900">
+            </div>
+
+            <!-- Sector -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Umurenge *</label>
+                <input type="text" id="sector" required placeholder="e.g. Kimironko" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900">
+            </div>
+
+            <!-- Cell -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Akagari *</label>
+                <input type="text" id="cell" required placeholder="e.g. Kibaza" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900">
+            </div>
+
+            <!-- Village -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Umudugudu *</label>
+                <input type="text" id="village" required placeholder="e.g. Amahoro" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900">
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Telephone *</label>
+                <input type="tel" id="deliveryPhone" required placeholder="078X XXX XXX" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900">
+            </div>
+
+            <!-- Delivery Method -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Uburyo wo kohereza *</label>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="radio" name="deliveryMethod" value="standard" checked class="text-blue-900">
+                        <div>
+                            <span class="font-medium">Standard Delivery</span>
+                            <p class="text-xs text-gray-500">2-3 business days - $2</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="radio" name="deliveryMethod" value="express" class="text-blue-900">
+                        <div>
+                            <span class="font-medium">Express Delivery</span>
+                            <p class="text-xs text-gray-500">1 business day - $5</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Payment Method (from previous selection) -->
+            <input type="hidden" id="checkoutPaymentMethod">
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition flex items-center justify-center gap-2">
+                <i class="fas fa-check-circle"></i>
+                Confirm Order
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ================= PRODUCTS ================= -->
+<div class="max-w-7xl mx-auto p-10 grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="productContainer"></div>
+
+<!-- ================= CART SIDEBAR ================= -->
+<div id="cartBox" class="fixed right-0 top-0 h-full w-80 bg-white shadow-xl p-5 hidden mt-[3rem] z-50 overflow-y-auto">
+    <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+        <i class="fas fa-shopping-cart text-blue-900"></i>
+        Your Cart
+    </h2>
+    <ul id="cartItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></ul>
+    <div class="mt-5 font-bold text-lg border-t pt-3 flex justify-between">
+        <span>Total:</span>
+        <span class="text-blue-900">$<span id="cartTotal">0</span></span>
+    </div>
+    <button onclick="clearCart()" class="bg-red-600 text-white w-full mt-4 py-2 rounded hover:bg-red-700 transition flex items-center justify-center gap-2">
+        <i class="fas fa-trash-alt"></i>
+        Clear Cart
+    </button>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+    <!-- Top Footer -->
+    <div class="bg-blue-900 text-white py-10 mt-[4rem]">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+                <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+                    <img src="shopease.png" alt="DanielTrader Logo" class="h-8">
+                    DanielTrader
+                </h2>
+                <p class="text-sm text-blue-100 leading-relaxed">Lorem ipsum is simply dummy text of the printing and typesetting industry.</p>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3">Quick Links</h3>
+                <ul class="space-y-2 text-sm text-blue-100">
+                    <li><a href="index.html" class="hover:text-orange-500 transition inline-block hover:translate-x-1">Home</a></li>
+                    <li><a href="shop.html" class="hover:text-orange-500 transition inline-block hover:translate-x-1">Shop</a></li>
+                    <li><a href="about.html" class="hover:text-orange-500 transition inline-block hover:translate-x-1">About</a></li>
+                    <li><a href="contact.html" class="hover:text-orange-500 transition inline-block hover:translate-x-1">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3">Shop Now</h3>
+                <ul class="space-y-2 text-sm text-blue-100">
+                    <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1">Collections</li>
+                    <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1">Trending Products</li>
+                    <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1">New Arrivals</li>
+                    <li class="hover:text-orange-500 cursor-pointer transition inline-block hover:translate-x-1">Featured Products</li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3">Reach Us</h3>
+                <ul class="space-y-2 text-sm text-blue-100">
+                    <li class="flex items-center gap-2"><i class="fas fa-map-marker-alt w-4"></i>4444, Nyagahanga, Gatsibo</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-phone w-4"></i>+250 788 3934 43</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-envelope w-4"></i>danieltrader@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- Bottom Footer -->
+    <div class="bg-gray-900 text-gray-300 py-4">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-3">
+            <p class="text-sm">© 2026 - DanielTrader E-Web IT - E-Commerce. All rights reserved.</p>
+            <div class="flex space-x-4 text-lg">
+                <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="hover:text-orange-500 transition transform hover:scale-110"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+
+// ================= CONFIGURATION =================
+// MTN MoMo API Configuration (Sandbox)
+const MTN_CONFIG = {
+    apiKey: 'YOUR_MTN_API_KEY',
+    apiUser: 'YOUR_MTN_API_USER',
+    subscriptionKey: 'YOUR_SUBSCRIPTION_KEY',
+    environment: 'sandbox',
+    targetEnvironment: 'sandbox',
+    currency: 'EUR',
+    primaryKey: 'YOUR_PRIMARY_KEY',
+    callbackUrl: 'https://your-domain.com/mtn-callback.php'
+};
+
+// ================= GLOBAL VARIABLES =================
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let selectedSize = null;
+let selectedPayment = 'mtn';
+let currentProduct = null;
+let mtnTransactionId = null;
+let mtnPaymentStatus = 'idle';
+let currentFilter = 'all';
+
+/* ================= PRODUCTS ================= */
+const products = [
+    // ============ SUGARS (11) ============
+    {name:"Illovo Sugar 1kg", price:24, image:"suagr4.jpeg", category:"sugar"},
+    {name:"Illovo Sugar 2kg", price:45, image:"sugar2-removebg-preview.png", category:"sugar"},
+    {name:"Illovo Sugar 5kg", price:110, image:"sugar3-removebg-preview.png", category:"sugar"},
+    {name:"Illovo Sugar 10kg", price:200, image:"sugar1-removebg-preview.png", category:"sugar"},
+    {name:"Illovo Sugar 25kg", price:450, image:"Untitled-removebg-preview.png", category:"sugar"},
+    {name:"Illovo Sugar 50kg", price:120, image:"sugar2-removebg-preview.png", category:"sugar"},
+    {name:"Volga Sugar 1kg", price:24, image:"sugar3-removebg-preview.png", category:"sugar"},
+    {name:"Volga Sugar 2kg", price:45, image:"sugar1-removebg-preview.png", category:"sugar"},
+    {name:"Lucky Sugar 1kg", price:24, image:"sugar1-removebg-preview.png", category:"sugar"},
+    {name:"Kinyara Sugar 5kg", price:24, image:"Untitled-removebg-preview.png", category:"sugar"},
+    {name:"White Sugar 1kg", price:24, image:"whitesuagr-removebg-preview.png", category:"sugar"},
+    
+    // ============ RICE (10) ============
+    {name:"Tanzania Rice 1kg", price:30, image:"rice4.jpeg", category:"rice"},
+    {name:"Tanzania Rice 5kg", price:145, image:"rice6.jpeg", category:"rice"},
+    {name:"Tanzania Rice 10kg", price:280, image:"rice100.jpeg", category:"rice"},
+    {name:"Pakistan Rice 1kg", price:28, image:"rice23.jpeg", category:"rice"},
+    {name:"Pakistan Rice 5kg", price:135, image:"pakistan rice.jpeg", category:"rice"},
+    {name:"Pakistan Rice 10kg", price:260, image:"pakistan rice.jpeg", category:"rice"},
+    {name:"Local Rice 1kg", price:22, image:"rice0.jpeg", category:"rice"},
+    {name:"Local Rice 5kg", price:105, image:"rice3-removebg-preview.png", category:"rice"},
+    {name:"Local Rice 10kg", price:200, image:"rice8.jpeg", category:"rice"},
+    {name:"Basmati Rice 1kg", price:35, image:"rice9.jpeg", category:"rice"},
+    
+    // ============ OILS (12) ============
+    {name:"Cooking Oil 500ml", price:12, image:"litreoil.jpeg", category:"oil"},
+    {name:"Cooking Oil 1L", price:24, image:"litreoil.jpeg", category:"oil"},
+    {name:"Cooking Oil 2L", price:45, image:"litreoil.jpeg", category:"oil"},
+    {name:"Cooking Oil 5L", price:110, image:"litreoil.jpeg", category:"oil"},
+    {name:"Cooking Oil 10L", price:210, image:"litreoil.jpeg", category:"oil"},
+    {name:"Cooking Oil 20L", price:45, image:"cumi5oil-removebg-preview.png", category:"oil"},
+    {name:"Sunflower Oil 1L", price:26, image:"oil6-removebg-preview.png", category:"oil"},
+    {name:"Sunflower Oil 2L", price:50, image:"oil2-removebg-preview.png", category:"oil"},
+    {name:"Sunflower Oil 5L", price:120, image:"oil6-removebg-preview.png", category:"oil"},
+    {name:"Oil 1L", price:24, image:"oil12.jpeg", category:"oil"},
+    {name:"Oil 2L", price:46, image:"oil13.jpeg", category:"oil"},
+    {name:"Oil 5L", price:112, image:"oil14.jpeg", category:"oil"},
+    
+    // ============ BODY LOTIONS (8) ============
+    {name:"Body Lotion 250ml", price:8, image:"bodylation10.jpeg", category:"lotion"},
+    {name:"Body Lotion 500ml", price:15, image:"oilmore-removebg-preview.png", category:"lotion"},
+    {name:"Body Lotion 1L", price:28, image:"oilsante.jpeg", category:"lotion"},
+    {name:"Nivea Lotion", price:18, image:"oilmuruki.jpeg", category:"lotion"},
+    {name:"Vaseline Lotion", price:15, image:"oilfamila.jpeg", category:"lotion"},
+    {name:"Aveeno Lotion", price:25, image:"background.jpeg", category:"lotion"},
+    {name:"CeraVe Lotion", price:30, image:"oilbluser.jpeg", category:"lotion"},
+    {name:"Cetaphil Lotion", price:28, image:"dashboardbackground-removebg-preview.png", category:"lotion"},
+    
+    // ============ FASHION - BABY CLOTHES (10) ============
+    {name:"Baby Clothes Set - 0-3M", price:35, image:"babyclothes7.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Clothes Set - 3-6M", price:35, image:"babyclothes8.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Clothes Set - 6-9M", price:35, image:"babyclothes9.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Clothes Set - 9-12M", price:35, image:"babyclothes10.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Clothes Set - 12-18M", price:35, image:"babyclothes11.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Clothes Set - 18-24M", price:35, image:"babyclothes-removebg-preview.png", category:"fashion", hasSizes:true},
+    {name:"Baby Romper", price:30, image:"babyclothes6.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Bodysuit", price:28, image:"babyclothes4.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Pajamas", price:32, image:"clothesbaby.jpeg", category:"fashion", hasSizes:true},
+    {name:"Baby Sweater", price:25, image:"babyclothes3.png", category:"fashion", hasSizes:true},
+    
+    // ============ FOOTWEAR (15) ============
+    {name:"Men Sandals - Size 40", price:25, image:"mensandar1.jpeg", category:"footwear", hasSizes:true},
+    {name:"Men Sandals - Size 41", price:25, image:"mensandar2.jpeg", category:"footwear", hasSizes:true},
+    {name:"Men Sandals - Size 42", price:25, image:"mensandar3.jpeg", category:"footwear", hasSizes:true},
+    {name:"Men Sandals - Size 43", price:25, image:"mensandar4.jpeg", category:"footwear", hasSizes:true},
+    {name:"Men Sandals - Size 44", price:25, image:"sandar1.jpeg", category:"footwear", hasSizes:true},
+    {name:"Women Sandals - Size 36", price:25, image:"women1.jpeg", category:"footwear", hasSizes:true},
+    {name:"Women Sandals - Size 37", price:25, image:"women2.jpeg", category:"footwear", hasSizes:true},
+    {name:"Women Sandals - Size 38", price:25, image:"women3.jpeg", category:"footwear", hasSizes:true},
+    {name:"Women Sandals - Size 39", price:25, image:"sandar.jpeg", category:"footwear", hasSizes:true},
+    {name:"Crocs - Size 40", price:22, image:"crocs1.jpeg", category:"footwear", hasSizes:true},
+    {name:"Crocs - Size 41", price:22, image:"crocs2.jpeg", category:"footwear", hasSizes:true},
+    {name:"Crocs - Size 42", price:22, image:"crocs3.jpeg", category:"footwear", hasSizes:true},
+    {name:"Crocs - Size 43", price:22, image:"crocs.jpeg", category:"footwear", hasSizes:true},
+    {name:"Indoor Slippers", price:15, image:"indoor.jpeg", category:"footwear", hasSizes:true},
+    {name:"Outdoor Slippers", price:18, image:"slipper.jpeg", category:"footwear", hasSizes:true},
+    {name:"Kids Shoes - Size 30", price:20, image:"kids1.jpeg", category:"footwear", hasSizes:true},
+    {name:"Kids Shoes - Size 31", price:20, image:"kids2.jpeg", category:"footwear", hasSizes:true},
+    {name:"Kids Shoes - Size 32", price:20, image:"kids3.jpeg", category:"footwear", hasSizes:true},
+    
+    // ============ STATIONERY (10) ============
+    {name:"Bic Pen - Blue", price:1, image:"bicblue.jpeg", category:"stationery"},
+    {name:"Bic Pen - Black", price:1, image:"penred.jpeg", category:"stationery"},
+    {name:"Bic Pen - Red", price:1, image:"penblack.jpeg", category:"stationery"},
+    {name:"Pencil - HB", price:0.5, image:"pencil.jpeg", category:"stationery"},
+    {name:"Pencil - 2B", price:0.5, image:"pencil2hb.jpeg", category:"stationery"},
+    {name:"Eraser", price:0.5, image:"eraser.jpeg", category:"stationery"},
+    {name:"Ruler 30cm", price:2, image:"ruler30cm.jpeg", category:"stationery"},
+    {name:"Notebook - 100 pages", price:5, image:"notebook.jpeg", category:"stationery"},
+    {name:"Notebook - 200 pages", price:8, image:"notebook2.jpeg", category:"stationery"},
+    {name:"Marker Pen - Black", price:2, image:"blackpen.jpeg", category:"stationery"},
+    
+    // ============ SOAP (10) ============
+    {name:"Geza Geza Soap", price:2, image:"soap1.jpeg", category:"soap"},
+    {name:"Ngo Soap", price:2, image:"soap2.jpeg", category:"soap"},
+    {name:"OMO Laundry Soap", price:3, image:"omo1.jpeg", category:"soap"},
+    {name:"Ariel Laundry Soap", price:3, image:"soap3.jpeg", category:"soap"},
+    {name:"Dove Beauty Soap", price:4, image:"soap7.jpeg", category:"soap"},
+    {name:"Lux Beauty Soap", price:3, image:"soap8.jpeg", category:"soap"},
+    {name:"Lifebuoy Soap", price:3, image:"soap5.jpeg", category:"soap"},
+    {name:"Morning Fresh Soap", price:2, image:"soap6.jpeg", category:"soap"},
+    {name:"Bath Soap - 3 in 1", price:5, image:"soap4.jpeg", category:"soap"},
+    {name:"Hand Wash - 500ml", price:6, image:"soap9.jpeg", category:"soap"},
+    
+    // ============ BABY PRODUCTS (10) ============
+    {name:"Baby Diapers - Small", price:15, image:"babypamp1.jpeg", category:"baby"},
+    {name:"Baby Diapers - Medium", price:18, image:"babydiaper1.jpeg", category:"baby"},
+    {name:"Baby Diapers - Large", price:20, image:"babydiaper2.jpeg", category:"baby"},
+    {name:"Baby Wipes - 100 pcs", price:8, image:"babywipe.jpeg", category:"baby"},
+    {name:"Baby Wipes - 200 pcs", price:12, image:"babywipe1.jpeg", category:"baby"},
+    {name:"Baby Oil - 250ml", price:7, image:"babyoil2.jpeg", category:"baby"},
+    {name:"Baby Powder", price:5, image:"babypowder.jpeg", category:"baby"},
+    {name:"Baby Shampoo - 250ml", price:8, image:"babyshampoo.jpeg", category:"baby"},
+    {name:"Baby Lotion - 250ml", price:7, image:"baby lation.jpeg", category:"baby"},
+    {name:"Baby Cream", price:6, image:"babycream.jpeg", category:"baby"},
+    
+    // ============ WATER (6) ============
+    {name:"Inyange Water 1L", price:1, image:"inyangewater1l.jpeg", category:"water"},
+    {name:"Inyange Water 5L", price:4, image:"inyangewater5l.jpeg", category:"water"},
+    {name:"Inyange Water 10L", price:7, image:"inyangewater10.jpeg", category:"water"},
+    {name:"Skoll Water 1L", price:1, image:"babywater2.jpeg", category:"water"},
+    {name:"Skoll Water 5L", price:4, image:"skoolwater5l.jpeg", category:"water"},
+    {name:"Skoll Water 10L", price:7, image:"skoolwater10l.jpeg", category:"water"},
+    {name:"Baby Water 1L", price:2, image:"babywater1.jpeg", category:"water"},
+    {name:"Baby Water 5L", price:8, image:"babywater35l.jpeg", category:"water"},
+    
+    // ============ HARDWARE (10) ============
+    {name:"Cement - Sima 50kg", price:15, image:"ciment50kg.jpeg", category:"hardware"},
+    {name:"Nails - 2 inch", price:5, image:"nails2i.jpeg", category:"hardware"},
+    {name:"Nails - 3 inch", price:6, image:"nails3.jpeg", category:"hardware"},
+    {name:"Nails - 4 inch", price:7, image:"nails4.jpeg", category:"hardware"},
+    {name:"Hammer", price:12, image:"hammer.jpeg", category:"hardware"},
+    {name:"Screwdriver Set", price:15, image:"screw.jpeg", category:"hardware"},
+    {name:"Pliers", price:10, image:"pliers.jpeg", category:"hardware"},
+    {name:"Tape Measure", price:8, image:"tape.jpeg", category:"hardware"},
+    {name:"Paint Brush - 2 inch", price:4, image:"paint.jpeg", category:"hardware"},
+    {name:"Paint Brush - 4 inch", price:6, image:"paint4.jpeg", category:"hardware"},
+    
+    // ============ ELECTRONICS (10) ============
+    {name:"Radio - Small", price:25, image:"radiosmall.jpeg", category:"electronics"},
+    {name:"Radio - Medium", price:35, image:"radiomedium.jpeg", category:"electronics"},
+    {name:"Radio - Large", price:45, image:"radiolarge.jpeg", category:"electronics"},
+    {name:"Torch Light", price:8, image:"touch.jpeg", category:"electronics"},
+    {name:"Iron - Steam", price:30, image:"iron.jpeg", category:"electronics"},
+    {name:"Iron - Dry", price:20, image:"dry.jpeg", category:"electronics"},
+    {name:"Fan - Standing", price:40, image:"fan.jpeg", category:"electronics"},
+    {name:"Fan - Table", price:25, image:"funtable.jpeg", category:"electronics"},
+    {name:"Electric Kettle", price:22, image:"kettle.jpeg", category:"electronics"},
+    {name:"Extension Cord", price:15, image:"extesnioncord.jpeg", category:"electronics"},
+];
+
+/* ================= DISPLAY PRODUCTS ================= */
+const container = document.getElementById("productContainer");
+
+function displayProducts(list){
+    if (!container) return;
+    container.innerHTML = "";
+    list.forEach(product=>{
+        container.innerHTML += `
+        <div class="bg-white p-4 rounded-xl shadow text-center hover:shadow-lg transition">
+            <img src="${product.image}" class="h-40 mx-auto object-contain" alt="${product.name}">
+            <h2 class="font-bold mt-3">${product.name}</h2>
+            <span class="category-badge">${product.category}</span>
+            <p class="text-blue-900 font-bold mt-2">$${product.price}</p>
+            <button onclick="openCartModal('${product.name}',${product.price}, '${product.image}', '${product.category}', ${product.hasSizes || false})"
+                class="mt-3 bg-blue-900 text-white w-full py-2 rounded hover:bg-orange-500 transition">
+                Add To Cart 🛒
+            </button>
+        </div>
+        `;
+    });
+}
+displayProducts(products);
+
+/* ================= FILTER FUNCTION ================= */
+function filterProducts(category, evt) {
+    currentFilter = category;
+    
+    // Update active button
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    if (evt && evt.target) evt.target.classList.add('active');
+    
+    if (category === 'all') {
+        displayProducts(products);
+    } else {
+        const filtered = products.filter(p => p.category === category);
+        displayProducts(filtered);
+    }
+}
+
+/* ================= SEARCH FUNCTION ================= */
+function handleSearch() {
+    const searchInput = document.getElementById('searchInput');
+    if (!searchInput) return;
+    
+    const searchTerm = searchInput.value.trim();
+    
+    if (searchTerm === '') {
+        alert('Please enter a search term');
+        return;
+    }
+    
+    // Filter products
+    const filtered = products.filter(p =>
+        p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        p.category.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    
+    if (filtered.length === 0) {
+        alert('No products found');
+    } else {
+        displayProducts(filtered);
+    }
+}
+
+// Add enter key support for search
+const searchInput = document.getElementById('searchInput');
+if (searchInput) {
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    });
+    
+    // Reset search when input is cleared
+    searchInput.addEventListener('input', function() {
+        if (this.value === '') {
+            displayProducts(products);
+        }
+    });
+}
+
+// Get URL parameters on page load
+window.addEventListener('load', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const category = urlParams.get('category');
+    const search = urlParams.get('search');
+    
+    if (category && category !== 'all') {
+        // Trigger filter
+        const filtered = products.filter(p => p.category === category);
+        displayProducts(filtered);
+        
+        // Update active button
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.textContent.toLowerCase().includes(category)) {
+                btn.classList.add('active');
+            }
+        });
+    } else if (search) {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = search;
+        const filtered = products.filter(p =>
+            p.name.toLowerCase().includes(search.toLowerCase()) || 
+            p.category.toLowerCase().includes(search.toLowerCase())
+        );
+        displayProducts(filtered);
+    }
+});
+
+/* ================= CART MODAL FUNCTIONS ================= */
+function openCartModal(name, price, image, category, hasSizes) {
+    currentProduct = {name, price, image, category, hasSizes};
+    
+    // Get related products from SAME CATEGORY
+    const relatedProducts = products.filter(p => p.category === category && p.name !== name).slice(0, 4);
+    
+    let sizesHtml = '';
+    if (hasSizes) {
+        sizesHtml = `
+            <div class="mb-6">
+                <h3 class="font-bold mb-3">Select Size:</h3>
+                <div class="flex gap-3 flex-wrap">
+                    <div class="size-btn" onclick="selectSize('S')">S</div>
+                    <div class="size-btn" onclick="selectSize('M')">M</div>
+                    <div class="size-btn" onclick="selectSize('L')">L</div>
+                    <div class="size-btn" onclick="selectSize('XL')">XL</div>
+                    <div class="size-btn" onclick="selectSize('XXL')">XXL</div>
+                </div>
+            </div>
+        `;
+    }
+    
+    let paymentHtml = `
+        <div class="mb-6">
+            <h3 class="font-bold mb-3">Payment Method (MTN is Default):</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="payment-card mtn-default selected" onclick="selectPayment('mtn')">
+                    <span class="default-badge">DEFAULT</span>
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-mobile-alt text-2xl text-yellow-600"></i>
+                        <div>
+                            <p class="font-bold">MTN Money</p>
+                            <p class="text-sm text-gray-600">Receive SMS confirmation</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="payment-card" onclick="selectPayment('card')">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-credit-card text-2xl text-blue-600"></i>
+                        <div>
+                            <p class="font-bold">Card</p>
+                            <p class="text-sm text-gray-600">Backup Option</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // MTN Payment Form with SMS Confirmation
+    let mtnFormHtml = `
+        <div id="mtnSection" class="mtn-section">
+            <div id="mtnStatus" class="mtn-status info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>MTN Mobile Money</strong><br>
+                    <span>Enter your details to receive payment confirmation via SMS</span>
+                </div>
+            </div>
+            
+            <div id="mtnPaymentForm" class="mtn-form">
+                <div class="mtn-input-group">
+                    <label><i class="fas fa-mobile-alt mr-2"></i>MTN Phone Number</label>
+                    <input type="tel" id="mtnNumber" placeholder="078X XXX XXX">
+                    <p class="text-xs text-gray-500 mt-1">You'll receive a confirmation SMS on this number</p>
+                </div>
+                
+                <div class="mtn-input-group">
+                    <label><i class="fas fa-tag mr-2"></i>Amount</label>
+                    <input type="text" id="mtnAmount" value="$${price}" readonly class="bg-gray-100">
+                </div>
+                
+                <div class="mtn-input-group">
+                    <label><i class="fas fa-lock mr-2"></i>MTN PIN</label>
+                    <input type="password" id="mtnPin" placeholder="Enter your 4-digit PIN" maxlength="4">
+                    <p class="text-xs text-gray-500 mt-1">Your PIN is secure and encrypted</p>
+                </div>
+                
+                <button id="mtnPayBtn" onclick="initiateMTNPayment()" class="mtn-btn">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Pay with MTN & Get SMS</span>
+                </button>
+                
+                <div id="mtnTransactionInfo" class="hidden mt-3 p-3 bg-blue-50 rounded-lg text-sm">
+                    <p><i class="fas fa-exchange-alt mr-2"></i>Transaction ID: <span id="transactionId" class="transaction-id"></span></p>
+                    <p class="text-xs text-gray-600 mt-1">We'll notify you via SMS when payment is complete</p>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <span class="switch-payment-btn" onclick="switchToCard()">
+                        MTN not working? Try Card instead →
+                    </span>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Card Payment Form
+    let cardFormHtml = `
+        <div id="cardSection" class="card-section">
+            <h4 class="font-bold mb-3">Card Payment Details</h4>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" class="w-full px-3 py-2 border rounded-lg">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
+                        <input type="text" id="cardExpiry" placeholder="MM/YY" class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">CVV</label>
+                        <input type="text" id="cardCvv" placeholder="123" maxlength="3" class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Cardholder Name</label>
+                    <input type="text" id="cardName" placeholder="John Doe" class="w-full px-3 py-2 border rounded-lg">
+                </div>
+            </div>
+            
+            <button onclick="processCardPayment()" class="bg-blue-900 text-white w-full py-3 rounded-lg hover:bg-blue-700 transition mt-4">
+                Pay with Card 💳
+            </button>
+            
+            <div class="text-center mt-3">
+                <span class="switch-payment-btn" onclick="switchToMTN()">
+                    ← Back to MTN
+                </span>
+            </div>
+        </div>
+    `;
+    
+    let relatedHtml = '';
+    if (relatedProducts.length > 0) {
+        relatedHtml = `
+            <div class="mt-8">
+                <h3 class="font-bold mb-4">Other ${category} Products:</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    ${relatedProducts.map(p => `
+                        <div class="related-product" onclick="openCartModal('${p.name}', ${p.price}, '${p.image}', '${p.category}', ${p.hasSizes || false})">
+                            <img src="${p.image}" class="h-16 mx-auto object-contain" alt="${p.name}">
+                            <p class="text-xs font-bold mt-2 text-center">${p.name}</p>
+                            <p class="text-blue-900 text-xs text-center">$${p.price}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    const modalContent = `
+        <div class="flex gap-6 items-start">
+            <img src="${image}" class="h-24 w-24 object-contain" alt="${name}">
+            <div>
+                <h2 class="text-2xl font-bold">${name}</h2>
+                <span class="category-badge">${category}</span>
+                <p class="text-blue-900 text-xl font-bold mt-2">$${price}</p>
+            </div>
+        </div>
+        
+        ${sizesHtml}
+        ${paymentHtml}
+        ${mtnFormHtml}
+        ${cardFormHtml}
+        
+        <div class="flex gap-4 mt-6">
+            <button onclick="addToCartWithOptions('${name}', ${price})" 
+                class="flex-1 bg-blue-900 text-white py-3 rounded-lg hover:bg-blue-700 transition">
+                Add to Cart 🛒
+            </button>
+            <button onclick="buyNow()" 
+                class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition">
+                Buy Now 💳
+            </button>
+        </div>
+        
+        ${relatedHtml}
+    `;
+    
+    const modalContentEl = document.getElementById('modalContent');
+    const cartModal = document.getElementById('cartModal');
+    const cartModalOverlay = document.getElementById('cartModalOverlay');
+    
+    if (modalContentEl) modalContentEl.innerHTML = modalContent;
+    if (cartModal) cartModal.classList.add('active');
+    if (cartModalOverlay) cartModalOverlay.classList.add('active');
+    
+    selectedPayment = 'mtn';
+    selectedSize = null;
+    mtnTransactionId = null;
+    mtnPaymentStatus = 'idle';
+}
+
+function closeModal() {
+    const cartModal = document.getElementById('cartModal');
+    const cartModalOverlay = document.getElementById('cartModalOverlay');
+    
+    if (cartModal) cartModal.classList.remove('active');
+    if (cartModalOverlay) cartModalOverlay.classList.remove('active');
+}
+
+function selectSize(size) {
+    selectedSize = size;
+    document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        if (btn.textContent === size) btn.classList.add('selected');
+    });
+}
+
+function selectPayment(method) {
+    selectedPayment = method;
+    
+    document.querySelectorAll('.payment-card').forEach(card => card.classList.remove('selected'));
+    if (event && event.currentTarget) event.currentTarget.classList.add('selected');
+    
+    const mtnSection = document.getElementById('mtnSection');
+    const cardSection = document.getElementById('cardSection');
+    
+    if (method === 'mtn') {
+        if (mtnSection) mtnSection.style.display = 'block';
+        if (cardSection) cardSection.classList.remove('active');
+    } else {
+        if (mtnSection) mtnSection.style.display = 'none';
+        if (cardSection) cardSection.classList.add('active');
+    }
+}
+
+function switchToCard() {
+    selectedPayment = 'card';
+    const paymentCards = document.querySelectorAll('.payment-card');
+    if (paymentCards.length >= 2) {
+        paymentCards[0].classList.remove('selected');
+        paymentCards[1].classList.add('selected');
+    }
+    
+    const mtnSection = document.getElementById('mtnSection');
+    const cardSection = document.getElementById('cardSection');
+    
+    if (mtnSection) mtnSection.style.display = 'none';
+    if (cardSection) cardSection.classList.add('active');
+}
+
+function switchToMTN() {
+    selectedPayment = 'mtn';
+    const paymentCards = document.querySelectorAll('.payment-card');
+    if (paymentCards.length >= 2) {
+        paymentCards[1].classList.remove('selected');
+        paymentCards[0].classList.add('selected');
+    }
+    
+    const mtnSection = document.getElementById('mtnSection');
+    const cardSection = document.getElementById('cardSection');
+    
+    if (mtnSection) mtnSection.style.display = 'block';
+    if (cardSection) cardSection.classList.remove('active');
+}
+
+// ================= MTN API FUNCTIONS =================
+
+// Function yo kuvugurura status
+function updateMTNStatus(type, message) {
+    const statusDiv = document.getElementById('mtnStatus');
+    const payBtn = document.getElementById('mtnPayBtn');
+    
+    if (!statusDiv) return;
+    
+    statusDiv.className = `mtn-status ${type}`;
+    
+    if (type === 'success') {
+        statusDiv.innerHTML = `<i class="fas fa-check-circle"></i><div>${message}</div>`;
+        if (payBtn) {
+            payBtn.disabled = true;
+            payBtn.classList.add('processing');
+            payBtn.innerHTML = '<i class="fas fa-check"></i> Payment Complete';
+        }
+        
+        // Show transaction info
+        const transactionInfo = document.getElementById('mtnTransactionInfo');
+        const transactionIdEl = document.getElementById('transactionId');
+        if (transactionInfo) transactionInfo.classList.remove('hidden');
+        if (transactionIdEl) transactionIdEl.textContent = mtnTransactionId;
+        
+    } else if (type === 'error') {
+        statusDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i><div>${message}</div>`;
+        if (payBtn) {
+            payBtn.disabled = false;
+            payBtn.classList.remove('processing');
+            payBtn.innerHTML = '<i class="fas fa-redo"></i> Retry Payment';
+        }
+        
+    } else if (type === 'processing') {
+        statusDiv.innerHTML = `<i class="fas fa-spinner fa-spin"></i><div>${message}</div>`;
+        if (payBtn) {
+            payBtn.disabled = true;
+            payBtn.classList.add('processing');
+            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        }
+        
+    } else {
+        statusDiv.innerHTML = `<i class="fas fa-info-circle"></i><div>${message}</div>`;
+    }
+}
+
+// Main function yo gutangiza ubusabe
+async function initiateMTNPayment() {
+    if (currentProduct && currentProduct.hasSizes && !selectedSize) {
+        alert('Please select a size first!');
+        return;
+    }
+    
+    const mtnNumber = document.getElementById('mtnNumber')?.value;
+    const mtnPin = document.getElementById('mtnPin')?.value;
+    
+    // Validate phone number
+    if (!mtnNumber || mtnNumber.replace(/\s/g, '').length < 10) {
+        updateMTNStatus('error', 'Please enter a valid MTN phone number!');
+        return;
+    }
+    
+    // Validate PIN
+    if (!mtnPin || mtnPin.length !== 4 || !/^\d+$/.test(mtnPin)) {
+        updateMTNStatus('error', 'Please enter a valid 4-digit PIN!');
+        return;
+    }
+    
+    // Format phone number
+    let formattedNumber = mtnNumber.replace(/\s/g, '');
+    if (formattedNumber.startsWith('0')) {
+        formattedNumber = '250' + formattedNumber.substring(1);
+    } else if (!formattedNumber.startsWith('250')) {
+        formattedNumber = '250' + formattedNumber;
+    }
+    
+    // Start payment
+    mtnPaymentStatus = 'processing';
+    updateMTNStatus('processing', `Initiating payment for ${formattedNumber}...`);
+    
+    // Simulate payment processing
+    setTimeout(() => {
+        const success = Math.random() < 0.8;
+        
+        if (success) {
+            mtnTransactionId = 'MTN-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            mtnPaymentStatus = 'success';
+            
+            updateMTNStatus('success', `Payment successful! Check your phone for SMS confirmation. Transaction ID: ${mtnTransactionId}`);
+            
+            setTimeout(() => {
+                if (currentProduct) {
+                    completePayment('mtn', mtnTransactionId);
+                }
+            }, 2000);
+        } else {
+            mtnPaymentStatus = 'failed';
+            updateMTNStatus('error', 'Payment failed. Please check your balance and try again.');
+        }
+    }, 3000);
+}
+
+// ================= PAYMENT COMPLETION =================
+function completePayment(method, transactionId = null) {
+    if (!currentProduct) return;
+    
+    let itemName = currentProduct.name;
+    if (selectedSize) {
+        itemName += ` (Size: ${selectedSize})`;
+    }
+    
+    const paymentInfo = {
+        name: itemName,
+        price: currentProduct.price,
+        payment: method,
+        transactionId: transactionId,
+        date: new Date().toISOString()
+    };
+    
+    // Save to cart temporarily
+    cart.push(paymentInfo);
+    updateCartUI();
+    
+    // Open checkout modal instead of showing alert
+    openCheckoutModal(paymentInfo, method, transactionId);
+}
+
+function openCheckoutModal(product, method, transactionId) {
+    // Update order summary
+    const summary = document.getElementById('checkoutOrderSummary');
+    if (summary) {
+        summary.innerHTML = `
+            <div class="flex justify-between mb-2">
+                <span class="font-medium">Product:</span>
+                <span>${product.name}</span>
+            </div>
+            <div class="flex justify-between mb-2">
+                <span class="font-medium">Price:</span>
+                <span class="text-blue-900 font-bold">$${product.price}</span>
+            </div>
+            <div class="flex justify-between mb-2">
+                <span class="font-medium">Payment:</span>
+                <span class="capitalize">${method}</span>
+            </div>
+            <div class="flex justify-between text-sm text-gray-500">
+                <span>Transaction ID:</span>
+                <span class="font-mono">${transactionId || 'N/A'}</span>
+            </div>
+        `;
+    }
+    
+    // Set payment method in hidden input
+    const paymentMethodInput = document.getElementById('checkoutPaymentMethod');
+    if (paymentMethodInput) paymentMethodInput.value = method;
+    
+    // Show modal
+    const checkoutModal = document.getElementById('checkoutModal');
+    if (checkoutModal) {
+        checkoutModal.classList.remove('hidden');
+        checkoutModal.classList.add('flex');
+    }
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCheckoutModal() {
+    const checkoutModal = document.getElementById('checkoutModal');
+    if (checkoutModal) {
+        checkoutModal.classList.add('hidden');
+        checkoutModal.classList.remove('flex');
+    }
+    document.body.style.overflow = 'auto';
+}
+
+function submitCheckout(event) {
+    event.preventDefault();
+    
+    // Get form values
+    const province = document.getElementById('province')?.value;
+    const district = document.getElementById('district')?.value;
+    const sector = document.getElementById('sector')?.value;
+    const cell = document.getElementById('cell')?.value;
+    const village = document.getElementById('village')?.value;
+    const phone = document.getElementById('deliveryPhone')?.value;
+    const deliveryMethodInput = document.querySelector('input[name="deliveryMethod"]:checked');
+    const deliveryMethod = deliveryMethodInput ? deliveryMethodInput.value : 'standard';
+    const paymentMethod = document.getElementById('checkoutPaymentMethod')?.value || 'mtn';
+    
+    // Validate phone number
+    if (!phone || phone.replace(/\s/g, '').length < 10) {
+        alert('Please enter a valid phone number');
+        return;
+    }
+    
+    if (!currentProduct) {
+        alert('No product selected');
+        return;
+    }
+    
+    // Create order object
+    const order = {
+        id: 'ORD-' + Date.now(),
+        date: new Date().toISOString(),
+        product: currentProduct,
+        delivery: {
+            province: province || '',
+            district: district || '',
+            sector: sector || '',
+            cell: cell || '',
+            village: village || '',
+            phone: phone || '',
+            method: deliveryMethod,
+            cost: deliveryMethod === 'express' ? 5 : 2
+        },
+        payment: {
+            method: paymentMethod,
+            transactionId: mtnTransactionId || 'CARD-' + Date.now()
+        },
+        status: 'Processing'
+    };
+    
+    // Save to orders
+    let orders = JSON.parse(localStorage.getItem('orders')) || [];
+    orders.push(order);
+    localStorage.setItem('orders', JSON.stringify(orders));
+    
+    // Show success message
+    alert(`✅ Order placed successfully!\n\nOrder ID: ${order.id}\nTotal: $${(currentProduct.price + order.delivery.cost).toFixed(2)}\nDelivery to: ${sector}, ${district}\nEstimated delivery: ${deliveryMethod === 'express' ? 'Tomorrow' : '2-3 days'}`);
+    
+    // Clear cart
+    cart = [];
+    updateCartUI();
+    
+    // Close modals
+    closeCheckoutModal();
+    closeModal();
+}
+
+function addToCartWithOptions(name, price) {
+    if (currentProduct && currentProduct.hasSizes && !selectedSize) {
+        alert('Please select a size first!');
+        return;
+    }
+    
+    let itemName = name;
+    if (selectedSize) {
+        itemName += ` (Size: ${selectedSize})`;
+    }
+    
+    cart.push({name: itemName, price, payment: 'pending'});
+    updateCartUI();
+    
+    alert('✅ Added to cart! You can checkout later.');
+    closeModal();
+}
+
+function buyNow() {
+    if (currentProduct && currentProduct.hasSizes && !selectedSize) {
+        alert('Please select a size first!');
+        return;
+    }
+    
+    if (selectedPayment === 'mtn') {
+        initiateMTNPayment();
+    } else {
+        processCardPayment();
+    }
+}
+
+function processCardPayment() {
+    const cardNumber = document.getElementById('cardNumber')?.value;
+    const cardExpiry = document.getElementById('cardExpiry')?.value;
+    const cardCvv = document.getElementById('cardCvv')?.value;
+    const cardName = document.getElementById('cardName')?.value;
+    
+    if (!cardNumber || cardNumber.replace(/\s/g, '').length < 16) {
+        alert('Please enter a valid card number!');
+        return;
+    }
+    
+    if (!cardExpiry || !cardExpiry.includes('/')) {
+        alert('Please enter valid expiry date (MM/YY)!');
+        return;
+    }
+    
+    if (!cardCvv || cardCvv.length !== 3) {
+        alert('Please enter valid CVV!');
+        return;
+    }
+    
+    if (!cardName) {
+        alert('Please enter cardholder name!');
+        return;
+    }
+    
+    alert('Processing card payment...');
+    
+    setTimeout(() => {
+        alert('Card payment successful!');
+        completePayment('card');
+    }, 1500);
+}
+
+// ================= CART SYSTEM =================
+function updateCartUI(){
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const cartCount = document.getElementById("cart-count");
+    
+    if (!cartItems) return;
+    
+    let total = 0;
+    
+    cartItems.innerHTML = "";
+    
+    cart.forEach((item,index)=>{
+        total += item.price;
+        
+        cartItems.innerHTML += `
+        <li class="flex justify-between border-b pb-1">
+            <span>${item.name} - $${item.price}</span>
+            <button onclick="removeItem(${index})" class="text-red-500 hover:text-red-700">✕</button>
+        </li>
+        `;
+    });
+    
+    if (cartTotal) cartTotal.innerText = total;
+    if (cartCount) cartCount.innerText = cart.length;
+    
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function removeItem(index){
+    cart.splice(index,1);
+    updateCartUI();
+}
+
+function clearCart(){
+    cart = [];
+    updateCartUI();
+}
+
+function toggleCart(){
+    const cartBox = document.getElementById("cartBox");
+    if (cartBox) cartBox.classList.toggle("hidden");
+}
+
+// Initialize
+updateCartUI();
+
+</script>
+
+</body>
+</html>
